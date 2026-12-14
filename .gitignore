@@ -1,0 +1,27 @@
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Backend Java / Maven / Gradle
+**/target/
+**/build/
+**/.gradle/
+**/*.log
+*.log
+
+# Frontend Angular / Node
+**/node_modules/
+**/.angular/
+**/dist/
+**/.npm/
+
+# Sistema y secretos
+.env
+.env.*
+.DS_Store
+Thumbs.db
+token.txt

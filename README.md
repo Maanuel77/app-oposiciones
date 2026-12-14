@@ -50,3 +50,14 @@ git push -u origin feat/05-spring-security-jwt-auth
 - El propietario del repositorio (`CODEOWNERS`) revisa y aprueba cada PR.
 - Sube la exportación de tu sesión de IA a `ia/<nombre>/<tarea>_<fecha>.md`.
 - Cuando `develop` esté estable se integra en `main` y se etiqueta `v1.0`.
+
+##Dependencias necesarias
+Spring Web -->	Controladores REST
+Spring Data JPA -->	Entidades, repositorios, @EntityGraph y paginación
+Validation -->	Bean Validation (@NotBlank, @Email, etc.)
+Spring Security -->	Autenticación JWT y roles
+H2 Database-->	Base de datos en memoria para dev
+PostgreSQL--> Driver	Base de datos persistente para prod
+Lombok-->	Menos código repetitivo en entidades
+jjwt (jjwt-api, jjwt-impl, jjwt-jackson)-->	Generar y validar tokens JWT
+Spring Boot Test y Spring Security Test	-->Tests de servicios y de endpoints con usuario simulado

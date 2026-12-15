@@ -1,4 +1,4 @@
-name: vb
+name: Aprobación vc
 
 on:
   pull_request:

@@ -37,7 +37,7 @@ Cada subproyecto se abre **directamente** en su IDE, nunca la raíz del monorepo
 
 ## Flujo de trabajo Git
 
-**1 Issue = 1 Rama creada desde `develop` = 1 Pull Request hacia `develop`**, aprobada por el Code Owner.
+**1 Issue = 1 Rama creada desde `develop` = 1 Pull Request hacia `develop`**, aprobada por al menos dos compañeros.
 
 ```bash
 git checkout develop && git pull
@@ -47,6 +47,6 @@ git push -u origin feat/05-spring-security-jwt-auth
 ```
 
 - Abre la PR hacia `develop` usando la plantilla y enlaza la issue con `Closes #XX`.
-- El propietario del repositorio (`CODEOWNERS`) revisa y aprueba cada PR.
+- GitHub exige dos aprobaciones de compañeros para fusionar una PR. Los cambios nuevos invalidan las aprobaciones anteriores. `CODEOWNERS` sirve para solicitar revisiones automáticamente, no para exigirlas.
 - Sube la exportación de tu sesión de IA a `ia/<nombre>/<tarea>_<fecha>.md`.
 - Cuando `develop` esté estable se integra en `main` y se etiqueta `v1.0`.

@@ -1,0 +1,335 @@
+{
+  "retrieved_on": "2026-12-15",
+  "repository": "Maanuel77/app-oposiciones",
+  "develop_commit": "35b59c60f1b4d2c358e2689e830f1477ca7d396c",
+  "project_url_supplied_by_user": "https://github.com/users/Maanuel77/projects/8",
+  "project_board_inspected": false,
+  "issues": [
+    {
+      "number": 1,
+      "title": "[#01] Entornos dev/prod (Spring y Angular), Prototipo Figma Auth/Usuarios y Entidad Usuario",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/1",
+      "state": "open",
+      "assignees": [
+        "DevJavierGomez"
+      ],
+      "labels": [
+        "fase-0",
+        "seguridad-usuarios",
+        "figma-ui",
+        "fullstack",
+        "prioridad-alta"
+      ],
+      "updated_at": "2026-12-15T13:27:26Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `chore/01-environments-user-entity`\n\n### Prototipado Figma (`/docs`)\n- [x] Pantallas públicas de **Login** y **Registro**.\n- [x] Pantalla privada **Mi Perfil / Cambio de Contraseña**.\n- [x] Pantalla privada **Administración de Usuarios** (tabla paginada exclusiva para rol `ADMIN`).\n\n### Backend (`AD` — perfiles y persistencia en `users/`)\n- [x] Inicializar proyecto Spring Boot en `backend/` con `application.yml`, `application-dev.yml` (BD temporal H2 en memoria con carga de `data.sql`) y `application-prod.yml` (PostgreSQL limpio y persistente mediante variables de entorno).\n- [x] Entidad JPA `Usuario`: `id`, `nombre`, `email` (único), `passwordHash` (BCrypt), `rol` (enum `USER`, `ADMIN`), `activo` (`boolean`), `fechaRegistro`, con colecciones en `FetchType.LAZY` hacia tests creados y realizaciones de test.\n- [x] `UsuarioRepository` base.\n- [x] Bloque `-- 1. USUARIOS (Javier)` en `data.sql` (`dev`) con usuarios semilla (al menos 1 `ADMIN` y 2 `USER`).\n\n### Frontend (`DI/OPT` — entornos en `frontend/`)\n- [x] Inicializar proyecto Angular en `frontend/` configurando `environment.ts` (`dev`) y `environment.prod.ts` (`prod`) con la URL base de la API.\n- [ ] Modelos/interfaces TypeScript base de usuario y autenticación.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/javier/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 2,
+      "title": "[#02] GlobalExceptionHandler (Problem Details), Layout/Navbar por Roles, Figma y Entidades Test/Etiqueta",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/2",
+      "state": "open",
+      "assignees": [
+        "dani08722"
+      ],
+      "labels": [
+        "fase-0",
+        "tests-etiquetas",
+        "figma-ui",
+        "fullstack",
+        "prioridad-alta"
+      ],
+      "updated_at": "2026-12-14T12:49:12Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/02-problem-details-layout-test-entities`\n\n### Prototipado Figma (`/docs`)\n- [ ] **Layout principal** (navbar superior/lateral adaptada a `USER` y `ADMIN`).\n- [ ] **Catálogo de Tests** con filtros/chips.\n- [ ] Formulario **Crear y Editar Test**.\n- [ ] Pantalla **Gestión de Etiquetas**.\n\n### Backend (`AD/PSP` — `common/error/`, `tests/`, `tags/`)\n- [ ] `GlobalExceptionHandler` (`@RestControllerAdvice` heredando de `ResponseEntityExceptionHandler`) devolviendo siempre el estándar **Problem Details (RFC 9457)**, incluidos los errores detallados de campos `@Valid`.\n- [ ] Entidad `Test`: `id`, `nombre`, `descripcion`, `tiempoLimiteMinutos`, `activo`, `fechaCreacion`, `@ManyToOne(LAZY)` con `Usuario` creador, `@ManyToMany(LAZY)` con `Etiqueta`, `@OneToMany(LAZY)` con `Pregunta`.\n- [ ] Entidad `Etiqueta`: `id`, `nombre` único (*Fácil, Medio, Difícil, Simulacro...*), `color`.\n\n### Frontend (`DI/OPT` — `core/layout/`)\n- [ ] `MainLayoutComponent` y `NavbarComponent` con enlaces comunes (*Catálogo, Mis Intentos, Estadísticas*) y enlaces de administración (*Nuevo Test, Banco de Preguntas, Etiquetas, Usuarios*) visibles solo si el rol es `ADMIN`.\n- [ ] Servicio global Toast para errores `ProblemDetail`.\n- [ ] Dejar `app.routes.ts` dividido en 4 secciones comentadas, una por integrante, para evitar conflictos Git.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/daniel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 3,
+      "title": "[#03] UI Kit Base en Figma, Entidades Pregunta/Respuesta (LAZY) y Seed data.sql",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/3",
+      "state": "open",
+      "assignees": [
+        "WakiTrapis"
+      ],
+      "labels": [
+        "fase-0",
+        "preguntas-respuestas",
+        "figma-ui",
+        "fullstack",
+        "prioridad-alta"
+      ],
+      "updated_at": "2026-12-15T09:48:57Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/03-figma-uikit-question-entities`\n\n### Prototipado Figma (`/docs`)\n- [x] Definir el **UI Kit común**: paleta, tipografías, botones e inputs.\n- [x] Prototipar el **Constructor/Editor de Preguntas** (con N respuestas dinámicas).\n- [x] Prototipar el **Explorador Paginado del Banco de Preguntas**.\n- [x] Prototipar la **Vista Previa Admin de Test**.\n- [x] Exportar/enlazar todo en `/docs`.\n\n### Backend (`AD` — `questions/`)\n- [ ] Entidad `Pregunta`: `id`, `enunciado`, `puntuacion` dentro del test, `explicacion` opcional post-examen, `@ManyToOne(LAZY)` con `Test`, `@OneToMany(LAZY, cascade = ALL, orphanRemoval = true)` con `Respuesta`.\n- [ ] Entidad `Respuesta`: `id`, `texto`, `esCorrecta` (boolean), `@ManyToOne(LAZY)` con `Pregunta`.\n- [ ] Poblar el bloque `-- 3. PREGUNTAS Y RESPUESTAS (Miguel Angel)` en `data.sql` (`dev`) con preguntas reales de oposición, tanto de **respuesta única** como **multirrespuesta (2 o más correctas)**, con diferentes puntuaciones.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/miguel_angel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 4,
+      "title": "[#04] Docker PostgreSQL, Setup Chart.js, Figma Examen/Stats y Entidades RealizacionTest",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/4",
+      "state": "open",
+      "assignees": [
+        "Maanuel77"
+      ],
+      "labels": [
+        "fase-0",
+        "examen-intentos",
+        "figma-ui",
+        "fullstack",
+        "prioridad-alta"
+      ],
+      "updated_at": "2026-12-15T12:39:52Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `chore/04-docker-charts-attempt-entities`\n\n### Análisis de mercado\n- [x] Búsqueda de nichos clave\n- [x] Comentar opciones de nichos con el grupo\n- [x] Elegir un nicho \n \n### Prototipado Figma (`/docs`)\n- [x] Pantalla interactiva de **Realización de Test**.\n- [x] Pantalla de **Resultado y Corrección Detallada**.\n- [x] Pantalla de **Historial Paginado de Tests Realizados**.\n- [x] Contenedor del **Dashboard de Estadísticas** (con los 4 huecos de gráficos del equipo).\n\n### Infraestructura y librerías base\n- [ ] `docker-compose.yml` en la raíz del monorepo con PostgreSQL para validar el entorno `prod` en local.\n- [ ] Instalar `chart.js` y `ng2-charts` en `frontend/package.json` ya en Fase 0, para evitar conflictos posteriores en `package-lock.json`.\n\n### Backend (`AD` — `attempts/`)\n- [ ] Entidad `RealizacionTest`: `id`, `fechaRealizacion`, `tiempoEmpleadoSegundos`, `puntuacionObtenida`, `puntuacionMaxima`, `notaSobreDiez`, `@ManyToOne(LAZY)` con `Usuario`, `@ManyToOne(LAZY)` con `Test`, `@OneToMany(LAZY, cascade = ALL, orphanRemoval = true)` con `RespuestaSeleccionada`.\n- [ ] Entidad `RespuestaSeleccionada`: `id`, `@ManyToOne(LAZY)` con `RealizacionTest`, `@ManyToOne(LAZY)` con `Pregunta`, `@ManyToMany(LAZY)` con `Respuesta` (soporta 1 o varias opciones marcadas), `acertada` (boolean), `puntosObtenidos`.\n- [ ] Poblar el bloque `-- 4. INTENTOS / REALIZACIONES (Manuel)` en `data.sql` (`dev`) con intentos históricos variados para alimentar los 4 gráficos desde el arranque.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/manuel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 5,
+      "title": "[#05] Núcleo Spring Security Stateless, Filtro JWT y Endpoints de Registro y Login",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/5",
+      "state": "open",
+      "assignees": [
+        "DevJavierGomez"
+      ],
+      "labels": [
+        "seguridad-usuarios",
+        "prioridad-alta"
+      ],
+      "updated_at": "2026-12-15T18:40:54Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/05-spring-security-jwt-auth`\n\n### Backend (`PSP` — paquete `auth/`)\n- [ ] `SecurityConfig` con `SecurityFilterChain` stateless, CORS para Angular, rutas públicas `/api/auth/**` y autorización por roles `USER` y `ADMIN` consensuada por prefijos.\n- [ ] `JwtService`: emisión, firma, expiración y extracción de claims/roles.\n- [ ] `JwtAuthenticationFilter`.\n- [ ] `CustomUserDetailsService`.\n\n### Endpoints REST (solo `record` DTOs, nunca entidades)\n- [ ] `POST /api/auth/register`: `RegisterRequestDto` con Bean Validation (`@NotBlank`, `@Email`, `@Size(min=8)`), cifrado BCrypt, rol `USER` por defecto → devuelve `AuthResponseDto`.\n- [ ] `POST /api/auth/login`: `LoginRequestDto` con `@Valid` → devuelve JWT y datos de sesión en `AuthResponseDto`.\n\n### Errores `ProblemDetail`\n- [ ] `EmailAlreadyRegisteredException` (409).\n- [ ] `InvalidCredentialsException` (401).\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/javier/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 6,
+      "title": "[#06] Pantallas Login y Registro (Reactive Forms), AuthService, JwtInterceptor y Guards por Rol",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/6",
+      "state": "open",
+      "assignees": [
+        "DevJavierGomez"
+      ],
+      "labels": [
+        "seguridad-usuarios",
+        "fullstack",
+        "prioridad-alta"
+      ],
+      "updated_at": "2026-12-14T15:50:01Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/06-angular-auth-guards-forms`\n\n### Frontend (`DI/OPT` — `core/auth/` y `features/auth/`)\n- [ ] `AuthService` con signals/estado reactivo de sesión, guardado del JWT, lectura del rol `USER`/`ADMIN` y `logout()`.\n- [ ] `jwtInterceptor` funcional que inyecta `Authorization: Bearer <token>` y maneja respuestas 401.\n- [ ] `authGuard` (acceso a pantallas privadas).\n- [ ] `roleGuard` (control de acceso a rutas y acciones según rol `USER` o `ADMIN`).\n- [ ] `LoginPageComponent` con `Reactive Forms` (validaciones + muestra de errores `ProblemDetail`).\n- [ ] `RegisterPageComponent` con `Reactive Forms` (rol `USER`), incluyendo el validador personalizado `passwordMatchValidator`.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/javier/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 7,
+      "title": "[#07] Perfil, Cambio de Contraseña y Panel Paginado de Usuarios (@EntityGraph) para ADMIN",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/7",
+      "state": "open",
+      "assignees": [
+        "DevJavierGomez"
+      ],
+      "labels": [
+        "seguridad-usuarios",
+        "fullstack",
+        "prioridad-media"
+      ],
+      "updated_at": "2026-12-14T15:50:06Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/07-profile-password-admin-users`\n\n### Backend (`AD/PSP` — paquete `users/`)\n- [ ] `GET /api/users/me` → devuelve `UserProfileDto`.\n- [ ] `PUT /api/users/me/password` → recibe `ChangePasswordRequestDto` (`@Valid`, validando password actual, nueva password y confirmación).\n- [ ] Ampliar `UsuarioRepository` con consulta paginada `Page<Usuario>` filtrable por nombre/email/rol usando `@EntityGraph` para evitar `N+1`.\n- [ ] `GET /api/admin/users` (solo `ADMIN`, paginado con `Pageable` → `Page<UserSummaryDto>`).\n- [ ] `PATCH /api/admin/users/{id}/role` (solo `ADMIN`, `UpdateUserRoleDto`) para cambiar entre `USER`/`ADMIN` o activar/desactivar la cuenta.\n- [ ] Excepciones `ProblemDetail`: `IncorrectCurrentPasswordException` (400) y `SelfRoleModificationException` (403).\n\n### Frontend (`DI/OPT` — `features/users/`)\n- [ ] `ProfilePasswordComponent` (`Reactive Forms`) para el cambio de contraseña.\n- [ ] `UserAdminListPageComponent` (protegida con `roleGuard` para `ADMIN`): listado paginado con filtro y selector de rol/estado.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/javier/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 8,
+      "title": "[#08] Estadística y Gráfico de Barras de Actividad Semanal del Opositor (Chart.js)",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/8",
+      "state": "open",
+      "assignees": [
+        "DevJavierGomez"
+      ],
+      "labels": [
+        "estadisticas-graficos",
+        "fullstack",
+        "prioridad-media"
+      ],
+      "updated_at": "2026-12-15T18:44:10Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/08-stats-activity-barchart`\n\n### Backend (`AD/PSP` — `stats/ActivityStatsController.java` y `ActivityStatsService.java`)\n- [ ] Controlador independiente bajo `@RequestMapping(\"/api/stats\")`.\n- [ ] `GET /api/stats/activity` con consulta JPQL agregada → `ActivityStatsDto` (tests realizados agrupados por día/semana reciente y racha de estudio).\n\n### Frontend (`DI/OPT` — `features/stats/components/activity-bar-chart/`)\n- [ ] `ActivityBarChartComponent` con `Chart.js` / `ng2-charts` renderizando un **gráfico de barras verticales** de constancia de estudio dentro del dashboard estadístico.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/javier/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 9,
+      "title": "[#09] Catálogo Paginado de Tests con @EntityGraph y Filtrado Multicriterio",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/9",
+      "state": "open",
+      "assignees": [
+        "dani08722"
+      ],
+      "labels": [
+        "tests-etiquetas",
+        "fullstack",
+        "prioridad-alta"
+      ],
+      "updated_at": "2026-12-14T12:49:14Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/09-tests-catalog-pagination-entitygraph`\n\n### Backend (`AD/PSP` — paquete `tests/`)\n- [ ] `TestRepository` con paginación `Pageable`, filtrado dinámico (`Specification` o JPQL por texto y lista de etiquetas) y `@EntityGraph(attributePaths = {\"etiquetas\", \"creador\"})` evitando `N+1`.\n- [ ] `GET /api/tests` → `Page<TestCatalogDto>` (con etiquetas y nº de preguntas).\n- [ ] `GET /api/tests/{id}` → `TestSummaryDto`.\n- [ ] Excepción `TestNotFoundException` (404 `ProblemDetail`).\n\n### Frontend (`DI/OPT` — `features/tests/`)\n- [ ] `TestCatalogPageComponent` con tarjetas de tests, buscador, chips interactivos de etiquetas y paginación.\n- [ ] Acciones visibles según rol: `Realizar Test` vs `Editar / Preguntas / Borrar` para `ADMIN`/creador.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/daniel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 10,
+      "title": "[#10] CRUD Completo de Etiquetas con Bean Validation y Reactive Forms (ADMIN)",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/10",
+      "state": "open",
+      "assignees": [
+        "dani08722"
+      ],
+      "labels": [
+        "tests-etiquetas",
+        "fullstack",
+        "prioridad-media"
+      ],
+      "updated_at": "2026-12-14T12:49:17Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/10-tags-crud-reactive-forms`\n\n### Backend (`AD/PSP` — paquete `tags/`)\n- [ ] `GET /api/tags` (todos los autenticados) → `List<TagDto>`.\n- [ ] `POST /api/tags`, `PUT /api/tags/{id}`, `DELETE /api/tags/{id}` (restringidos a `ADMIN`) usando `SaveTagRequestDto` con Bean Validation (`@NotBlank`, `@Size`, `@Pattern` color hex).\n- [ ] Excepciones `ProblemDetail`: `TagNotFoundException` (404) y `DuplicateTagNameException` (409).\n\n### Frontend (`DI/OPT` — `features/tags/`)\n- [ ] `TagManagementPageComponent` (protegida con `roleGuard` para `ADMIN`) con `Reactive Forms`, previsualización en vivo del chip de color y tabla de edición/borrado.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/daniel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 11,
+      "title": "[#11] Creación, Edición y Borrado Seguro de Tests + Seed data.sql (dev)",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/11",
+      "state": "open",
+      "assignees": [
+        "dani08722"
+      ],
+      "labels": [
+        "tests-etiquetas",
+        "fullstack",
+        "prioridad-alta"
+      ],
+      "updated_at": "2026-12-14T12:49:19Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/11-tests-crud-seed-data`\n\n### Backend (`AD/PSP` — paquete `tests/`)\n- [ ] `POST /api/tests` y `PUT /api/tests/{id}` con `SaveTestRequestDto` validado (`@NotBlank`, `@Size`, `@PositiveOrZero` en tiempo límite, y etiquetas).\n- [ ] `DELETE /api/tests/{id}` verificando la integridad con intentos existentes y lanzando `TestDeletionConflictException` (409 `ProblemDetail`) o aplicando baja lógica controlada.\n- [ ] Completar el bloque `-- 2. ETIQUETAS Y TESTS (Daniel)` en `data.sql` (`dev`) con etiquetas (*Fácil, Medio, Difícil, Simulacro...*) y tests de la Junta de Andalucía.\n\n### Frontend (`DI/OPT` — `features/tests/`)\n- [ ] `TestFormPageComponent` (`Reactive Forms`, protegida por rol) para alta/edición de metadatos del Test, con selector múltiple de etiquetas.\n- [ ] Diálogo de confirmación de borrado.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/daniel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 12,
+      "title": "[#12] Estadística y Gráfico Radar de Rendimiento por Etiqueta/Dificultad (Chart.js)",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/12",
+      "state": "open",
+      "assignees": [
+        "dani08722"
+      ],
+      "labels": [
+        "estadisticas-graficos",
+        "fullstack",
+        "prioridad-media"
+      ],
+      "updated_at": "2026-12-14T12:49:22Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/12-stats-tag-radarchart`\n\n### Backend (`AD/PSP` — `stats/TagStatsController.java` y `TagStatsService.java`)\n- [ ] Controlador independiente bajo `@RequestMapping(\"/api/stats\")`.\n- [ ] `GET /api/stats/by-tag` con consulta JPQL que agrega nota media y total de intentos del usuario por cada `Etiqueta` → `List<TagPerformanceDto>`.\n\n### Frontend (`DI/OPT` — `features/stats/components/tag-radar-chart/`)\n- [ ] `TagPerformanceRadarChartComponent` con `Chart.js` / `ng2-charts` mostrando un **gráfico Radar (o barras horizontales)** de nota media por etiqueta/dificultad.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/daniel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 13,
+      "title": "[#13] CRUD de Preguntas y Respuestas, Validador Personalizado y Doble DTO (Admin vs Examen)",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/13",
+      "state": "open",
+      "assignees": [
+        "WakiTrapis"
+      ],
+      "labels": [
+        "preguntas-respuestas",
+        "prioridad-alta"
+      ],
+      "updated_at": "2026-12-14T12:46:39Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/13-questions-crud-custom-validation-dtos`\n\n### Backend (`AD/PSP` — paquete `questions/`)\n- [ ] Doble juego de DTOs por seguridad de negocio: `QuestionAdminDto` / `AnswerAdminDto` (incluye `esCorrecta`, solo `ADMIN`/gestor) vs `QuestionExamDto` / `AnswerExamDto` (**oculta `esCorrecta`**, indicando solo puntuación y si es multirrespuesta).\n- [ ] `GET /api/tests/{testId}/questions/exam` (`@EntityGraph(attributePaths = {\"respuestas\"})` → `List<QuestionExamDto>`).\n- [ ] `GET /api/tests/{testId}/questions/admin` (solo `ADMIN`, `@EntityGraph` → `List<QuestionAdminDto>`).\n- [ ] `POST /api/tests/{testId}/questions`, `PUT /api/questions/{id}` y `DELETE /api/questions/{id}` con `SaveQuestionRequestDto` y lista anidada `@Valid List<SaveAnswerRequestDto>`.\n- [ ] Bean Validation: `@NotBlank` en enunciado/respuestas, `@DecimalMin(\"0.1\")` en puntuación, `@Size(min = 2)` en opciones.\n- [ ] Validador personalizado `@AtLeastOneCorrectAnswer` (>= 1 opción correcta).\n- [ ] Excepciones `ProblemDetail`: `QuestionNotFoundException` (404) e `InvalidQuestionConfigurationException` (400).\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/miguel_angel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 14,
+      "title": "[#14] Constructor Angular de Preguntas con Reactive Forms y FormArray Dinámico",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/14",
+      "state": "open",
+      "assignees": [
+        "WakiTrapis"
+      ],
+      "labels": [
+        "preguntas-respuestas",
+        "fullstack",
+        "prioridad-alta"
+      ],
+      "updated_at": "2026-12-14T12:46:43Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/14-angular-question-builder-formarray`\n\n### Frontend (`DI/OPT` — `features/questions/`)\n- [ ] `QuestionBuilderComponent` (protegido con `roleGuard` para `ADMIN`) con `Reactive Forms` anidados: `FormGroup` (enunciado, puntuación, explicación) + **`FormArray` dinámico** para añadir, editar, reordenar o eliminar N opciones de respuesta y marcar 1 o varias como correctas.\n- [ ] Validador reactivo en el `FormArray` que exige mínimo 2 respuestas con texto y >= 1 correcta.\n- [ ] Indicador en vivo de la suma total de puntos del test.\n- [ ] Badge automático *Respuesta única / Multirrespuesta*.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/miguel_angel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 15,
+      "title": "[#15] Explorador Paginado del Banco de Preguntas (@EntityGraph) y Vista Previa Admin",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/15",
+      "state": "open",
+      "assignees": [
+        "WakiTrapis"
+      ],
+      "labels": [
+        "preguntas-respuestas",
+        "fullstack",
+        "prioridad-media"
+      ],
+      "updated_at": "2026-12-14T12:46:46Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/15-question-bank-pagination-preview`\n\n### Backend (`AD/PSP` — paquete `questions/`)\n- [ ] `PreguntaRepository` con consulta paginada `Page<Pregunta>` filtrable por `testId`, texto y tipo (única/múltiple) usando `@EntityGraph(attributePaths = {\"respuestas\", \"test\"})`.\n- [ ] `GET /api/questions` (solo `ADMIN`, `Pageable` → `Page<QuestionAdminDto>`).\n\n### Frontend (`DI/OPT` — `features/questions/`)\n- [ ] `QuestionBankPageComponent`: tabla paginada con buscador, filtro por test y borrado/edición rápida.\n- [ ] `TestAdminPreviewComponent`: vista completa del test con respuestas correctas resaltadas y puntuaciones.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/miguel_angel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 16,
+      "title": "[#16] Estadística y Gráfico Doughnut de Precisión Global: Aciertos, Fallos y Blancos (Chart.js)",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/16",
+      "state": "open",
+      "assignees": [
+        "WakiTrapis"
+      ],
+      "labels": [
+        "estadisticas-graficos",
+        "fullstack",
+        "prioridad-media"
+      ],
+      "updated_at": "2026-12-14T12:46:49Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/16-stats-accuracy-doughnut`\n\n### Backend (`AD/PSP` — `stats/AccuracyStatsController.java` y `AccuracyStatsService.java`)\n- [ ] Controlador independiente bajo `@RequestMapping(\"/api/stats\")`.\n- [ ] `GET /api/stats/accuracy` con consulta JPQL → `AccuracyBreakdownDto`: recuento y % de preguntas acertadas, falladas y dejadas en blanco por el usuario, más comparativa de precisión entre preguntas simples y multirrespuesta.\n\n### Frontend (`DI/OPT` — `features/stats/components/accuracy-doughnut-chart/`)\n- [ ] `AccuracyDoughnutChartComponent` con `Chart.js` / `ng2-charts` renderizando un **gráfico Doughnut (anillo)** de proporción de aciertos/fallos/blancos.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/miguel_angel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 17,
+      "title": "[#17] Motor de Realización y Corrección de Exámenes (Backend + Reactive Form Dinámico)",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/17",
+      "state": "open",
+      "assignees": [
+        "Maanuel77"
+      ],
+      "labels": [
+        "examen-intentos",
+        "fullstack",
+        "prioridad-alta"
+      ],
+      "updated_at": "2026-12-14T12:46:52Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/17-exam-scoring-engine-take-test`\n\n### Backend (`AD/PSP` — paquete `attempts/`)\n- [ ] `POST /api/tests/{testId}/attempts` recibiendo `SubmitAttemptRequestDto` (`@Valid`, `@NotNull`, `@PositiveOrZero` en `tiempoEmpleadoSegundos` y selecciones).\n- [ ] Verificar que el test tenga preguntas y que cada opción pertenezca a su pregunta.\n- [ ] Corregir preguntas de **respuesta única** y **multirrespuesta** (coincidencia exacta del conjunto de IDs correctos con los marcados).\n- [ ] Sumar la `puntuacion` de cada pregunta acertada, calcular `notaSobreDiez`, guardar `RealizacionTest` y devolver `AttemptResultDetailDto`.\n- [ ] Excepciones `ProblemDetail`: `TestHasNoQuestionsException` (400) e `InvalidAnswerForQuestionException` (400).\n\n### Frontend (`DI/OPT` — `features/attempts/`)\n- [ ] `TakeExamPageComponent` con **formulario reactivo dinámico (`Reactive Forms`)** construido desde `QuestionExamDto`: radio buttons para respuesta única y grupo de checkboxes para multirrespuesta.\n- [ ] Índice navegable de preguntas, temporizador opcional y confirmación de entrega.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/manuel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 18,
+      "title": "[#18] Consulta Detallada con @EntityGraph y Pantalla de Resultados y Corrección",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/18",
+      "state": "open",
+      "assignees": [
+        "Maanuel77"
+      ],
+      "labels": [
+        "examen-intentos",
+        "fullstack",
+        "prioridad-alta"
+      ],
+      "updated_at": "2026-12-14T12:46:55Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/18-attempt-review-results-page`\n\n### Backend (`AD/PSP` — paquete `attempts/`)\n- [ ] Consulta en `RealizacionTestRepository` con `@EntityGraph` cargando `test`, `respuestasSeleccionadas`, `pregunta` y opciones sin `LazyInitializationException`.\n- [ ] `GET /api/attempts/{id}` validando pertenencia al usuario logueado o rol `ADMIN` → `AttemptResultDetailDto`.\n- [ ] Excepciones `ProblemDetail`: `AttemptNotFoundException` (404) y `AttemptAccessDeniedException` (403).\n\n### Frontend (`DI/OPT` — `features/attempts/`)\n- [ ] `AttemptReviewPageComponent` mostrando nota sobre 10, puntos obtenidos/máximos y tiempo invertido.\n- [ ] Revisión pregunta a pregunta: verde las correctas, rojo los fallos del alumno, explicación didáctica y botón *\"Repetir Test\"*.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/manuel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 19,
+      "title": "[#19] Historial Paginado de Tests Realizados con Filtro Reactivo y Vista USER/ADMIN",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/19",
+      "state": "open",
+      "assignees": [
+        "Maanuel77"
+      ],
+      "labels": [
+        "examen-intentos",
+        "fullstack",
+        "prioridad-media"
+      ],
+      "updated_at": "2026-12-14T12:46:59Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/19-attempts-paginated-history-filters`\n\n### Backend (`AD/PSP` — paquete `attempts/`)\n- [ ] `RealizacionTestRepository` paginado (`Page<RealizacionTest>`) con filtros por usuario, `testId`, rango de fechas y nota mínima usando `@EntityGraph(attributePaths = {\"test\", \"test.etiquetas\", \"usuario\"})`.\n- [ ] `GET /api/attempts/me` (paginado para el usuario actual → `Page<AttemptHistoryDto>`).\n- [ ] `GET /api/admin/attempts` (solo `ADMIN`, paginado global → `Page<AttemptHistoryAdminDto>`).\n\n### Frontend (`DI/OPT` — `features/attempts/`)\n- [ ] `AttemptHistoryPageComponent` con **formulario reactivo de filtros (`Reactive Forms`)** y validador cruzado (`fechaDesde <= fechaHasta` y `notaMinima <= notaMaxima`).\n- [ ] Tabla paginada con enlace a la revisión del intento.\n- [ ] Columna extra de alumno cuando accede un `ADMIN`.\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/manuel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    },
+    {
+      "number": 20,
+      "title": "[#20] Marco del Dashboard Estadístico y Gráfico de Líneas de Evolución de Notas (Chart.js)",
+      "url": "https://github.com/Maanuel77/app-oposiciones/issues/20",
+      "state": "open",
+      "assignees": [
+        "Maanuel77"
+      ],
+      "labels": [
+        "estadisticas-graficos",
+        "fullstack",
+        "prioridad-alta"
+      ],
+      "updated_at": "2026-12-14T12:47:02Z",
+      "body": "**Rama sugerida (crear desde `develop` al iniciar):** `feat/20-stats-dashboard-evolution-linechart`\n\n### Backend (`AD/PSP` — `stats/EvolutionStatsController.java` y `EvolutionStatsService.java`)\n- [ ] Controlador independiente bajo `@RequestMapping(\"/api/stats\")`.\n- [ ] `GET /api/stats/evolution` con consulta JPQL que obtiene la serie temporal de intentos del usuario con su nota sobre 10, la nota media global, el nº de tests completados y la mejor calificación → `ScoreEvolutionDto`.\n\n### Frontend (`DI/OPT` — `features/stats/`)\n- [ ] `StatsDashboardPageComponent` con tarjetas KPI superiores y rejilla de **4 contenedores independientes** para integrar los gráficos de Javier (`ActivityBarChartComponent`), Daniel (`TagPerformanceRadarChartComponent`), Miguel Ángel (`AccuracyDoughnutChartComponent`) y Manuel (`ScoreEvolutionLineChartComponent`).\n- [ ] `ScoreEvolutionLineChartComponent` en `features/stats/components/evolution-line-chart/` con `Chart.js` / `ng2-charts` (**gráfico de líneas** de evolución histórica de notas).\n\n### Evidencia IA\n- [ ] Exportar la conversación completa en `ia/manuel/<tarea>_<fecha>.md` (o `.pdf`).\n"
+    }
+  ]
+}

@@ -6,7 +6,7 @@
 - [Tablero facilitado por el usuario](https://github.com/users/Maanuel77/projects/8). Se leyeron las issues del repositorio; no se inspeccionaron las columnas/campos del tablero.
 - `develop`: `35b59c60f1b4d2c358e2689e830f1477ca7d396c`, contiene el esqueleto Spring/Angular integrado por PR #22.
 - `main`: `3072f624a1f0c00ae3451a64da2670adbfa75005`, todavía sin ese esqueleto. No partas de main para una nueva funcionalidad.
-- Ambas ramas figuran protegidas. La lectura detallada de protección devolvió 403 por permisos del conector: no se pudo verificar el número nativo de aprobaciones requerido ni todas las excepciones.
+- Ambas ramas figuran protegidas. La configuración de aprobaciones se detalla más abajo.
 
 ## Stack declarado y comandos derivados
 
@@ -45,11 +45,7 @@ Para el detalle actualizado, abre la issue. También se incluye una [fotografía
 
 ## Aprobaciones existentes
 
-Archivos observados: `.github/scripts/both-owners-check.sh`, workflow `both-owners-approval.yml` y plantilla PR.
-
-El script exige aprobación de `Maanuel77` y `DevJavierGomez` sobre el head SHA actual, excluyendo al autor. Por ello, cuando uno de esos owners es autor, el script puede pasar con una única aprobación del otro. El check comprueba una condición adicional de owners; no prueba por sí mismo el requisito docente de dos compañeros. Puede coexistir una regla nativa que exija dos, pero no se pudo leer su configuración detallada. No modifiques ni evadas las protecciones desde estas skills.
-
-El README dice “aprobada por el Code Owner”; el guion exige al menos dos compañeros. Aplica la condición docente y señala esta discrepancia en la próxima actualización documental autorizada.
+Configuración verificada el 16/12/2026 en GitHub: `develop` y `main` requieren PR, dos aprobaciones y descartan aprobaciones antiguas cuando hay nuevos commits. La aprobación de Code Owners y el estado `both-owners-approval` ya no son requisitos. `CODEOWNERS` se conserva para solicitar revisiones automáticamente. Una revisión de IA no cuenta como revisión de un compañero.
 
 ## Decisiones abiertas
 

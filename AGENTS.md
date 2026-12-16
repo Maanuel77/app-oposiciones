@@ -21,7 +21,7 @@ Sigue el [protocolo de dudas](docs/claude/protocolo-dudas.md). En resumen:
 
 - Repositorio: https://github.com/Maanuel77/app-oposiciones · Tablero: https://github.com/users/Maanuel77/projects/8
 - Flujo: issue → rama desde `develop` → PR hacia `develop`. `main` recoge la entrega estable. No trabajes ni hagas push directamente en `main` o `develop`.
-- El guion exige al menos **dos compañeros que revisen y aprueben**. Una revisión de IA o el check `both-owners-approval` no sustituyen ese requisito. Revisad el último commit propuesto.
+- El guion exige al menos **dos compañeros que revisen y aprueben**. Una revisión de IA no sustituye ese requisito. GitHub descarta las aprobaciones anteriores cuando hay cambios nuevos.
 - Responsabilidad vertical: cada integrante trabaja en todas las capas de su funcionalidad. Una issue auxiliar puede afectar solo a documentación o infraestructura; no añadas código para completar una lista.
 - Respeta las áreas de cada compañero (ver `docs/ARQUITECTURA_Y_REPARTO.md`). Coordina cambios en contratos, rutas, esquema, `data.sql`, dependencias y piezas compartidas (seguridad JWT, interceptor, layout, handler de errores): pregunta antes de tocarlos.
 

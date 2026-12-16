@@ -9,3 +9,14 @@
 --   - preguntas y respuestas
 --   - algún intento de ejemplo para probar las estadísticas
 -- =============================================================================
+
+-- [IA] Archivo completo generado con IA
+
+INSERT INTO users (nombre, email, password_hash, rol, activo, fecha_registro)
+VALUES ('Admin Oposiciones', 'admin@opos.es', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.AQubh4a', 'ADMIN', true, CURRENT_TIMESTAMP);
+
+INSERT INTO users (nombre, email, password_hash, rol, activo, fecha_registro)
+VALUES ('Javier Opositor', 'javier@opos.es', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.AQubh4a', 'USER', true, CURRENT_TIMESTAMP);
+
+INSERT INTO users (nombre, email, password_hash, rol, activo, fecha_registro)
+VALUES ('Laura Alumna', 'laura@opos.es', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.AQubh4a', 'USER', true, CURRENT_TIMESTAMP);

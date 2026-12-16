@@ -2,15 +2,11 @@
 -- Datos de prueba SOLO para el perfil dev (H2 en memoria).
 -- Se ejecuta en cada arranque, tras crear el esquema con Hibernate.
 -- En prod no se carga (spring.sql.init.mode=never).
---
--- TODO: añadir INSERTs cuando existan las entidades, por ejemplo:
---   - usuarios (un ADMIN y un USER; contraseñas con hash BCrypt, nunca en claro)
---   - tests con sus etiquetas
---   - preguntas y respuestas
---   - algún intento de ejemplo para probar las estadísticas
 -- =============================================================================
 
--- [IA] Archivo completo generado con IA
+-- 1. USUARIOS (Javier)
+-- Contraseña de los usuarios de prueba en dev: password
+-- [IA MODIFICADA] Datos de prueba verificados con hash BCrypt
 
 INSERT INTO users (nombre, email, password_hash, rol, activo, fecha_registro)
 VALUES ('Admin Oposiciones', 'admin@opos.es', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.AQubh4a', 'ADMIN', true, CURRENT_TIMESTAMP);
@@ -20,3 +16,176 @@ VALUES ('Javier Opositor', 'javier@opos.es', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkq
 
 INSERT INTO users (nombre, email, password_hash, rol, activo, fecha_registro)
 VALUES ('Laura Alumna', 'laura@opos.es', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.AQubh4a', 'USER', true, CURRENT_TIMESTAMP);
+-- 3. PREGUNTAS Y RESPUESTAS (Miguel Angel)
+-- Las tres primeras están adaptadas de las preguntas 1-3 del cuestionario oficial
+-- C2.1000 OEP 2019/2020/2021. La plantilla oficial indica: 1:C, 2:C y 3:D.
+-- Cuestionario y plantilla: https://www.juntadeandalucia.es/organismos/iaap/areas/empleo-publico/cuestionarios/detalle/13408.html
+-- Pregunta 4 es una variante de práctica multirrespuesta basada en el art. 1.1 CE.
+--
+-- Se asocian al Test dev de menor id. Si el bloque 2 aún no ha insertado ningún
+-- Test, estos INSERT ... SELECT no añaden filas ni rompen el arranque; al haberlo,
+-- se cargarán automáticamente. Los enunciados permiten que el bloque sea idempotente.
+
+INSERT INTO pregunta (enunciado, puntuacion, explicacion, test_id)
+SELECT 'Si la iniciativa autonómica no prospera, ¿cuándo puede volver a plantearse?',
+       0.50,
+       'El artículo 143.3 de la Constitución permite reiterarla pasados cinco años.',
+       t.id
+FROM test t
+WHERE t.id = (SELECT MIN(id) FROM test)
+  AND NOT EXISTS (
+      SELECT 1 FROM pregunta p
+      WHERE p.test_id = t.id
+        AND p.enunciado = 'Si la iniciativa autonómica no prospera, ¿cuándo puede volver a plantearse?'
+  );
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'Tres años', FALSE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = 'Si la iniciativa autonómica no prospera, ¿cuándo puede volver a plantearse?'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Tres años');
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'Cuatro años', FALSE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = 'Si la iniciativa autonómica no prospera, ¿cuándo puede volver a plantearse?'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Cuatro años');
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'Cinco años', TRUE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = 'Si la iniciativa autonómica no prospera, ¿cuándo puede volver a plantearse?'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Cinco años');
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'Siete años', FALSE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = 'Si la iniciativa autonómica no prospera, ¿cuándo puede volver a plantearse?'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Siete años');
+
+INSERT INTO pregunta (enunciado, puntuacion, explicacion, test_id)
+SELECT '¿Qué materia no puede ser asumida como competencia autonómica conforme a la Constitución?',
+       0.75,
+       'La Administración de Justicia figura entre las competencias exclusivas del Estado.',
+       t.id
+FROM test t
+WHERE t.id = (SELECT MIN(id) FROM test)
+  AND NOT EXISTS (
+      SELECT 1 FROM pregunta p
+      WHERE p.test_id = t.id
+        AND p.enunciado = '¿Qué materia no puede ser asumida como competencia autonómica conforme a la Constitución?'
+  );
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'Montes y aprovechamientos forestales', FALSE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = '¿Qué materia no puede ser asumida como competencia autonómica conforme a la Constitución?'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Montes y aprovechamientos forestales');
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'Ferias interiores', FALSE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = '¿Qué materia no puede ser asumida como competencia autonómica conforme a la Constitución?'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Ferias interiores');
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'Administración de Justicia', TRUE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = '¿Qué materia no puede ser asumida como competencia autonómica conforme a la Constitución?'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Administración de Justicia');
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'Sanidad e higiene', FALSE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = '¿Qué materia no puede ser asumida como competencia autonómica conforme a la Constitución?'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Sanidad e higiene');
+
+INSERT INTO pregunta (enunciado, puntuacion, explicacion, test_id)
+SELECT 'Según el artículo 3 de la Ley 7/1985, ¿qué entidades son territoriales?',
+       1.00,
+       'La provincia y la isla en los archipiélagos balear y canario son entidades locales territoriales.',
+       t.id
+FROM test t
+WHERE t.id = (SELECT MIN(id) FROM test)
+  AND NOT EXISTS (
+      SELECT 1 FROM pregunta p
+      WHERE p.test_id = t.id
+        AND p.enunciado = 'Según el artículo 3 de la Ley 7/1985, ¿qué entidades son territoriales?'
+  );
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'La provincia, la ciudad y la comarca', FALSE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = 'Según el artículo 3 de la Ley 7/1985, ¿qué entidades son territoriales?'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'La provincia, la ciudad y la comarca');
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'El municipio, las mancomunidades y los cabildos', FALSE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = 'Según el artículo 3 de la Ley 7/1985, ¿qué entidades son territoriales?'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'El municipio, las mancomunidades y los cabildos');
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'El municipio, la ciudad y la provincia', FALSE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = 'Según el artículo 3 de la Ley 7/1985, ¿qué entidades son territoriales?'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'El municipio, la ciudad y la provincia');
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'La provincia y la isla en los archipiélagos balear y canario', TRUE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = 'Según el artículo 3 de la Ley 7/1985, ¿qué entidades son territoriales?'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'La provincia y la isla en los archipiélagos balear y canario');
+
+INSERT INTO pregunta (enunciado, puntuacion, explicacion, test_id)
+SELECT 'Según el artículo 1.1 de la Constitución, ¿qué rasgos definen al Estado español? (Selecciona todos los correctos)',
+       1.50,
+       'El artículo 1.1 define a España como un Estado social y democrático de Derecho.',
+       t.id
+FROM test t
+WHERE t.id = (SELECT MIN(id) FROM test)
+  AND NOT EXISTS (
+      SELECT 1 FROM pregunta p
+      WHERE p.test_id = t.id
+        AND p.enunciado = 'Según el artículo 1.1 de la Constitución, ¿qué rasgos definen al Estado español? (Selecciona todos los correctos)'
+  );
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'Social', TRUE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = 'Según el artículo 1.1 de la Constitución, ¿qué rasgos definen al Estado español? (Selecciona todos los correctos)'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Social');
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'Democrático', TRUE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = 'Según el artículo 1.1 de la Constitución, ¿qué rasgos definen al Estado español? (Selecciona todos los correctos)'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Democrático');
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'De Derecho', TRUE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = 'Según el artículo 1.1 de la Constitución, ¿qué rasgos definen al Estado español? (Selecciona todos los correctos)'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'De Derecho');
+
+INSERT INTO respuesta (texto, es_correcta, pregunta_id)
+SELECT 'Federal', FALSE, p.id
+FROM pregunta p
+WHERE p.test_id = (SELECT MIN(id) FROM test)
+  AND p.enunciado = 'Según el artículo 1.1 de la Constitución, ¿qué rasgos definen al Estado español? (Selecciona todos los correctos)'
+  AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Federal');

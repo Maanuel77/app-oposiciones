@@ -1,0 +1,55 @@
+# Reglas de comandos de Codex para App de Oposiciones.
+# Equivalente a los "deny"/"ask" de .claude/settings.json.
+# Se cargan solo si el proyecto es de confianza en Codex; reinicia Codex tras cambiarlas.
+# Probar: codex execpolicy check --pretty --rules .codex/rules/app-oposiciones.rules -- git push origin main
+# Prevalece la regla más restrictiva: forbidden > prompt > allow.
+
+# Cualquier push pide confirmación.
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "Hacer push publica cambios: confirmalo.",
+)
+
+# Push a ramas protegidas: prohibido (se integra por PR con dos aprobaciones).
+prefix_rule(
+    pattern = ["git", "push", "origin", ["main", "develop", "HEAD:main", "HEAD:develop"]],
+    decision = "forbidden",
+    justification = "main y develop solo cambian mediante PR aprobada por dos companeros.",
+)
+
+# Push forzado o borrado de ramas remotas: prohibido.
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f", "--force-with-lease", "--delete"]],
+    decision = "forbidden",
+    justification = "No se reescribe ni se borra historia remota.",
+)
+prefix_rule(
+    pattern = ["git", "push", "origin", ["--force", "-f", "--force-with-lease", "--delete"]],
+    decision = "forbidden",
+    justification = "No se reescribe ni se borra historia remota.",
+)
+
+# Acciones visibles en GitHub o de entrega: siempre con confirmacion.
+prefix_rule(
+    pattern = ["gh", "pr", ["create", "merge", "review", "comment", "close"]],
+    decision = "prompt",
+    justification = "Accion publica en GitHub: solo si el usuario la ha pedido.",
+)
+prefix_rule(
+    pattern = ["gh", "issue", ["comment", "edit", "close", "create"]],
+    decision = "prompt",
+    justification = "Accion publica en GitHub: solo si el usuario la ha pedido.",
+)
+prefix_rule(
+    pattern = ["git", "tag"],
+    decision = "prompt",
+    justification = "La etiqueta v1.0 la pone una persona del equipo.",
+)
+
+# Secretos: no mostrar el token ni los .env.
+prefix_rule(
+    pattern = [["cat", "type", "Get-Content", "more", "less", "head", "tail"], ["token.txt", ".env"]],
+    decision = "forbidden",
+    justification = "No se leen secretos.",
+)

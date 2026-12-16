@@ -28,8 +28,11 @@ spring:
 
   jackson:
     default-property-inclusion: non_null
-    serialization:
-      write-dates-as-timestamps: false
+    # Jackson 3 (Spring Boot 4): las opciones de fechas están en DateTimeFeature,
+    # ya no en SerializationFeature. Fechas como texto ISO-8601, no como números.
+    datatype:
+      datetime:
+        write-dates-as-timestamps: false
 
   # Respuestas de error en formato Problem Details (RFC 9457 / RFC 7807)
   mvc:

@@ -1,7 +1,6 @@
-// [PROPIA]
-package com.salesianostriana.dam.app_oposiciones.repository;
+package com.salesianostriana.dam.app_oposiciones.users;
 
-import com.salesianostriana.dam.app_oposiciones.entity.Usuario;
+// [PROPIA]
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 

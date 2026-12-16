@@ -2,20 +2,27 @@
 -- Datos de prueba SOLO para el perfil dev (H2 en memoria).
 -- Se ejecuta en cada arranque, tras crear el esquema con Hibernate.
 -- En prod no se carga (spring.sql.init.mode=never).
+
+-- Contraseña de desarrollo para los tres usuarios: password
 -- =============================================================================
 
 -- 1. USUARIOS (Javier)
--- Contraseña de los usuarios de prueba en dev: password
--- [IA MODIFICADA] Datos de prueba verificados con hash BCrypt
+-- [IA] Hash BCrypt de la contraseña de desarrollo "password".
 
 INSERT INTO users (nombre, email, password_hash, rol, activo, fecha_registro)
-VALUES ('Admin Oposiciones', 'admin@opos.es', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.AQubh4a', 'ADMIN', true, CURRENT_TIMESTAMP);
+VALUES ('Admin Oposiciones', 'admin@opos.es', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'ADMIN', true, CURRENT_TIMESTAMP);
 
 INSERT INTO users (nombre, email, password_hash, rol, activo, fecha_registro)
-VALUES ('Javier Opositor', 'javier@opos.es', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.AQubh4a', 'USER', true, CURRENT_TIMESTAMP);
+VALUES ('Javier Opositor', 'javier@opos.es', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'USER', true, CURRENT_TIMESTAMP);
 
 INSERT INTO users (nombre, email, password_hash, rol, activo, fecha_registro)
-VALUES ('Laura Alumna', 'laura@opos.es', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.AQubh4a', 'USER', true, CURRENT_TIMESTAMP);
+VALUES ('Laura Alumna', 'laura@opos.es', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'USER', true, CURRENT_TIMESTAMP);
+
+-- 2. ETIQUETAS Y TESTS
+-- 3. PREGUNTAS Y RESPUESTAS
+-- 4. INTENTOS / REALIZACIONES
+
+
 -- 3. PREGUNTAS Y RESPUESTAS (Miguel Angel)
 -- Las tres primeras están adaptadas de las preguntas 1-3 del cuestionario oficial
 -- C2.1000 OEP 2019/2020/2021. La plantilla oficial indica: 1:C, 2:C y 3:D.

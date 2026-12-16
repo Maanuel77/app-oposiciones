@@ -1,11 +1,11 @@
-package com.salesianostriana.dam.app_oposiciones.entity;
+package com.salesianostriana.dam.app_oposiciones.users;
 
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
 
-// [IA MODIFICADA] Se elimina el enum Rol interno para usar el archivo propio Rol.java del paquete users
+// [IA MODIFICADA] Se elimina el enum Rol interno y se usa Rol.java del paquete users
 @Entity
 @Table(name = "users")
 @Getter

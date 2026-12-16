@@ -1,0 +1,48 @@
+# =============================================================================
+# PostgreSQL local para validar el perfil PROD de la API (issue #4).
+#
+# Solo levanta la base de datos; Spring Boot se ejecuta aparte con el perfil
+# prod apuntando a este contenedor (ver .env.example).
+#
+#   docker compose up -d          # arranca PostgreSQL
+#   docker compose ps             # debe aparecer "healthy"
+#   docker compose down           # para el contenedor y CONSERVA los datos
+#   docker compose down -v        # ¡borra también el volumen y todos los datos!
+#
+# Las credenciales por defecto son SOLO de prueba local, nunca de producción.
+# Se pueden sobrescribir con variables de entorno o con un .env (ignorado por Git).
+#
+# Arrancar la API con perfil prod contra este contenedor (PowerShell, en backend/).
+# Spring no lee el .env: las variables se exportan en la terminal.
+#
+#   $env:SPRING_PROFILES_ACTIVE="prod"
+#   $env:DB_NAME="oposiciones"; $env:DB_USER="oposiciones"
+#   $env:DB_PASSWORD="oposiciones_local"
+#   $env:JWT_SECRET="<cadena aleatoria propia de 32+ caracteres>"
+#   .\mvnw.cmd spring-boot:run
+# =============================================================================
+name: app-oposiciones
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: app-oposiciones-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-oposiciones}
+      POSTGRES_USER: ${DB_USER:-oposiciones}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-oposiciones_local}
+    ports:
+      # Solo accesible desde este equipo
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      # Volumen con nombre: los datos sobreviven a reinicios y a "down"
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:

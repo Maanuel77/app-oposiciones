@@ -15,7 +15,7 @@ export class ToastService {
 
   showProblem(problem: ProblemDetail): void {
     const fieldMessages = Object.entries(problem.errors ?? {})
-      .map(([field, message]) => `${field}: ${message}`)
+      .map(([field, message]) => `${field}: ${Array.isArray(message) ? message.join(', ') : message}`)
       .join(' · ');
 
     this.show(

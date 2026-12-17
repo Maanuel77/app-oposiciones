@@ -4,7 +4,9 @@ import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import com.salesianostriana.dam.app_oposiciones.questions.entity.Pregunta;
 import com.salesianostriana.dam.app_oposiciones.tags.entity.Etiqueta;
+import com.salesianostriana.dam.app_oposiciones.users.entity.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -14,6 +16,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 /**
@@ -42,12 +46,19 @@ public class Test {
     @Column(nullable = false, updatable = false)
     private Instant fechaCreacion = Instant.now();
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "creador_id")
+    private Usuario creador;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "tests_etiquetas",
             joinColumns = @JoinColumn(name = "test_id"),
             inverseJoinColumns = @JoinColumn(name = "etiqueta_id"))
     private Set<Etiqueta> etiquetas = new LinkedHashSet<>();
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "test")
+    private Set<Pregunta> preguntas = new LinkedHashSet<>();
 
     protected Test() {
     }
@@ -98,11 +109,27 @@ public class Test {
         return fechaCreacion;
     }
 
+    public Usuario getCreador() {
+        return creador;
+    }
+
+    public void setCreador(Usuario creador) {
+        this.creador = creador;
+    }
+
     public Set<Etiqueta> getEtiquetas() {
         return etiquetas;
     }
 
     public void setEtiquetas(Set<Etiqueta> etiquetas) {
         this.etiquetas = etiquetas == null ? new LinkedHashSet<>() : new LinkedHashSet<>(etiquetas);
+    }
+
+    public Set<Pregunta> getPreguntas() {
+        return preguntas;
+    }
+
+    public void setPreguntas(Set<Pregunta> preguntas) {
+        this.preguntas = preguntas == null ? new LinkedHashSet<>() : new LinkedHashSet<>(preguntas);
     }
 }

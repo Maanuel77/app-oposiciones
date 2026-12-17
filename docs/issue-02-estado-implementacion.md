@@ -1,6 +1,6 @@
 # Issue #2 — estado de implementación
 
-Rama: `feat/02-problem-details-layout-test-entities`  
+Rama: `feat/02-problem-details-layout-test-entities`
 Commits de implementación antes del rebase: `09b0de9`, `8868ba8`, `82ee70c`. La rama se rebasó sobre `origin/develop` (`ac68fa7`) antes del push.
 
 ## Cambios incluidos

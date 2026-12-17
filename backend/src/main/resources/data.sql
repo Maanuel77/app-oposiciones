@@ -2,7 +2,26 @@
 -- Datos de prueba SOLO para el perfil dev (H2 en memoria).
 -- Se ejecuta en cada arranque, tras crear el esquema con Hibernate.
 -- En prod no se carga (spring.sql.init.mode=never).
+
+-- Contraseña de desarrollo para los tres usuarios: password
 -- =============================================================================
+
+-- 1. USUARIOS (Javier)
+-- [IA] Hash BCrypt de la contraseña de desarrollo "password".
+
+INSERT INTO users (nombre, email, password_hash, rol, activo, fecha_registro)
+VALUES ('Admin Oposiciones', 'admin@opos.es', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'ADMIN', true, CURRENT_TIMESTAMP);
+
+INSERT INTO users (nombre, email, password_hash, rol, activo, fecha_registro)
+VALUES ('Javier Opositor', 'javier@opos.es', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'USER', true, CURRENT_TIMESTAMP);
+
+INSERT INTO users (nombre, email, password_hash, rol, activo, fecha_registro)
+VALUES ('Laura Alumna', 'laura@opos.es', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'USER', true, CURRENT_TIMESTAMP);
+
+-- 2. ETIQUETAS Y TESTS
+-- 3. PREGUNTAS Y RESPUESTAS
+-- 4. INTENTOS / REALIZACIONES
+
 
 -- 3. PREGUNTAS Y RESPUESTAS (Miguel Angel)
 -- Las tres primeras están adaptadas de las preguntas 1-3 del cuestionario oficial

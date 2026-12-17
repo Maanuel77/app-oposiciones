@@ -29,9 +29,21 @@ VALUES ('Laura Alumna', 'laura@opos.es', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3
 -- Cuestionario y plantilla: https://www.juntadeandalucia.es/organismos/iaap/areas/empleo-publico/cuestionarios/detalle/13408.html
 -- Pregunta 4 es una variante de práctica multirrespuesta basada en el art. 1.1 CE.
 --
--- Se asocian al Test dev de menor id. Si el bloque 2 aún no ha insertado ningún
--- Test, estos INSERT ... SELECT no añaden filas ni rompen el arranque; al haberlo,
--- se cargarán automáticamente. Los enunciados permiten que el bloque sea idempotente.
+-- Test de demostración propio de este bloque. Se identifica por su nombre
+-- ('Test de ejemplo: Constitución y Régimen Local'), no por su id, y las preguntas se enlazan a él de forma
+-- explícita (nunca al "primer" test existente). Sin usuarios, etiquetas ni
+-- intentos nuevos: el creador es el admin del bloque 1 si existe (si no, NULL).
+-- Cada INSERT comprueba que la fila no exista, así que repetir el bloque sobre
+-- la misma base no duplica filas.
+
+INSERT INTO test (nombre, descripcion, tiempo_limite_minutos, activo, fecha_creacion, usuario_id)
+SELECT 'Test de ejemplo: Constitución y Régimen Local',
+       'Test de demostración con 4 preguntas de oposición: tres de respuesta única y una multirrespuesta.',
+       10,
+       TRUE,
+       CURRENT_TIMESTAMP,
+       (SELECT id FROM users WHERE email = 'admin@opos.es')
+WHERE NOT EXISTS (SELECT 1 FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local');
 
 INSERT INTO pregunta (enunciado, puntuacion, explicacion, test_id)
 SELECT 'Si la iniciativa autonómica no prospera, ¿cuándo puede volver a plantearse?',
@@ -39,7 +51,7 @@ SELECT 'Si la iniciativa autonómica no prospera, ¿cuándo puede volver a plant
        'El artículo 143.3 de la Constitución permite reiterarla pasados cinco años.',
        t.id
 FROM test t
-WHERE t.id = (SELECT MIN(id) FROM test)
+WHERE t.nombre = 'Test de ejemplo: Constitución y Régimen Local'
   AND NOT EXISTS (
       SELECT 1 FROM pregunta p
       WHERE p.test_id = t.id
@@ -49,28 +61,28 @@ WHERE t.id = (SELECT MIN(id) FROM test)
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'Tres años', FALSE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = 'Si la iniciativa autonómica no prospera, ¿cuándo puede volver a plantearse?'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Tres años');
 
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'Cuatro años', FALSE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = 'Si la iniciativa autonómica no prospera, ¿cuándo puede volver a plantearse?'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Cuatro años');
 
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'Cinco años', TRUE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = 'Si la iniciativa autonómica no prospera, ¿cuándo puede volver a plantearse?'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Cinco años');
 
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'Siete años', FALSE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = 'Si la iniciativa autonómica no prospera, ¿cuándo puede volver a plantearse?'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Siete años');
 
@@ -80,7 +92,7 @@ SELECT '¿Qué materia no puede ser asumida como competencia autonómica conform
        'La Administración de Justicia figura entre las competencias exclusivas del Estado.',
        t.id
 FROM test t
-WHERE t.id = (SELECT MIN(id) FROM test)
+WHERE t.nombre = 'Test de ejemplo: Constitución y Régimen Local'
   AND NOT EXISTS (
       SELECT 1 FROM pregunta p
       WHERE p.test_id = t.id
@@ -90,28 +102,28 @@ WHERE t.id = (SELECT MIN(id) FROM test)
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'Montes y aprovechamientos forestales', FALSE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = '¿Qué materia no puede ser asumida como competencia autonómica conforme a la Constitución?'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Montes y aprovechamientos forestales');
 
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'Ferias interiores', FALSE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = '¿Qué materia no puede ser asumida como competencia autonómica conforme a la Constitución?'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Ferias interiores');
 
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'Administración de Justicia', TRUE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = '¿Qué materia no puede ser asumida como competencia autonómica conforme a la Constitución?'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Administración de Justicia');
 
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'Sanidad e higiene', FALSE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = '¿Qué materia no puede ser asumida como competencia autonómica conforme a la Constitución?'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Sanidad e higiene');
 
@@ -121,7 +133,7 @@ SELECT 'Según el artículo 3 de la Ley 7/1985, ¿qué entidades son territorial
        'La provincia y la isla en los archipiélagos balear y canario son entidades locales territoriales.',
        t.id
 FROM test t
-WHERE t.id = (SELECT MIN(id) FROM test)
+WHERE t.nombre = 'Test de ejemplo: Constitución y Régimen Local'
   AND NOT EXISTS (
       SELECT 1 FROM pregunta p
       WHERE p.test_id = t.id
@@ -131,28 +143,28 @@ WHERE t.id = (SELECT MIN(id) FROM test)
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'La provincia, la ciudad y la comarca', FALSE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = 'Según el artículo 3 de la Ley 7/1985, ¿qué entidades son territoriales?'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'La provincia, la ciudad y la comarca');
 
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'El municipio, las mancomunidades y los cabildos', FALSE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = 'Según el artículo 3 de la Ley 7/1985, ¿qué entidades son territoriales?'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'El municipio, las mancomunidades y los cabildos');
 
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'El municipio, la ciudad y la provincia', FALSE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = 'Según el artículo 3 de la Ley 7/1985, ¿qué entidades son territoriales?'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'El municipio, la ciudad y la provincia');
 
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'La provincia y la isla en los archipiélagos balear y canario', TRUE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = 'Según el artículo 3 de la Ley 7/1985, ¿qué entidades son territoriales?'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'La provincia y la isla en los archipiélagos balear y canario');
 
@@ -162,7 +174,7 @@ SELECT 'Según el artículo 1.1 de la Constitución, ¿qué rasgos definen al Es
        'El artículo 1.1 define a España como un Estado social y democrático de Derecho.',
        t.id
 FROM test t
-WHERE t.id = (SELECT MIN(id) FROM test)
+WHERE t.nombre = 'Test de ejemplo: Constitución y Régimen Local'
   AND NOT EXISTS (
       SELECT 1 FROM pregunta p
       WHERE p.test_id = t.id
@@ -172,27 +184,27 @@ WHERE t.id = (SELECT MIN(id) FROM test)
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'Social', TRUE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = 'Según el artículo 1.1 de la Constitución, ¿qué rasgos definen al Estado español? (Selecciona todos los correctos)'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Social');
 
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'Democrático', TRUE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = 'Según el artículo 1.1 de la Constitución, ¿qué rasgos definen al Estado español? (Selecciona todos los correctos)'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Democrático');
 
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'De Derecho', TRUE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = 'Según el artículo 1.1 de la Constitución, ¿qué rasgos definen al Estado español? (Selecciona todos los correctos)'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'De Derecho');
 
 INSERT INTO respuesta (texto, es_correcta, pregunta_id)
 SELECT 'Federal', FALSE, p.id
 FROM pregunta p
-WHERE p.test_id = (SELECT MIN(id) FROM test)
+WHERE p.test_id IN (SELECT id FROM test WHERE nombre = 'Test de ejemplo: Constitución y Régimen Local')
   AND p.enunciado = 'Según el artículo 1.1 de la Constitución, ¿qué rasgos definen al Estado español? (Selecciona todos los correctos)'
   AND NOT EXISTS (SELECT 1 FROM respuesta r WHERE r.pregunta_id = p.id AND r.texto = 'Federal');

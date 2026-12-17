@@ -1,9 +1,12 @@
 package com.salesianostriana.dam.app_oposiciones.users;
 
+import com.salesianostriana.dam.app_oposiciones.tests.Test;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 // [IA MODIFICADA] Se elimina el enum Rol interno y se usa Rol.java del paquete users
 @Entity
@@ -42,14 +45,14 @@ public class Usuario {
     private LocalDateTime fechaRegistro = LocalDateTime.now();
 
     // [IA MODIFICADA] Colecciones FetchType.LAZY comentadas temporalmente hasta que Test y Attempt existan en develop
-    /*
-    @Builder.Default
-    @OneToMany(mappedBy = "usuario", fetch = FetchType.LAZY)
-    private java.util.List<Test> tests = new java.util.ArrayList<>();
 
     @Builder.Default
     @OneToMany(mappedBy = "usuario", fetch = FetchType.LAZY)
-    private java.util.List<Attempt> attempts = new java.util.ArrayList<>();
-    */
+    private List<Test> tests = new ArrayList<>();
+
+  /*  @Builder.Default
+    @OneToMany(mappedBy = "usuario", fetch = FetchType.LAZY)
+    private List<Attempt> attempts = new ArrayList<>();
+*/
 
 }

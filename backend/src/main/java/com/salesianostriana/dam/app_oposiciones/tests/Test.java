@@ -1,12 +1,12 @@
-package com.salesianostriana.dam.app_oposiciones.tests.entity;
+package com.salesianostriana.dam.app_oposiciones.tests;
 
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import com.salesianostriana.dam.app_oposiciones.questions.entity.Pregunta;
+import com.salesianostriana.dam.app_oposiciones.questions.Pregunta;
 import com.salesianostriana.dam.app_oposiciones.tags.entity.Etiqueta;
-import com.salesianostriana.dam.app_oposiciones.users.entity.Usuario;
+import com.salesianostriana.dam.app_oposiciones.users.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -21,11 +21,10 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 /**
- * Metadatos de un test. Las relaciones con Usuario (issue #1) y Pregunta
- * (issue #3) se completan cuando sus entidades y paquetes estén integrados.
+ * Metadatos de un test y sus asociaciones con las entidades de #1 y #3.
  */
 @Entity
-@Table(name = "tests")
+@Table(name = "test")
 public class Test {
 
     @Id
@@ -47,8 +46,8 @@ public class Test {
     private Instant fechaCreacion = Instant.now();
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "creador_id")
-    private Usuario creador;
+    @JoinColumn(name = "usuario_id")
+    private Usuario usuario;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -109,12 +108,12 @@ public class Test {
         return fechaCreacion;
     }
 
-    public Usuario getCreador() {
-        return creador;
+    public Usuario getUsuario() {
+        return usuario;
     }
 
-    public void setCreador(Usuario creador) {
-        this.creador = creador;
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
     }
 
     public Set<Etiqueta> getEtiquetas() {

@@ -90,10 +90,61 @@ class AttemptEndpointIntegrationTest {
         return jdbc.queryForObject("select count(*) from " + tabla, Long.class);
     }
 
+    /**
+     * Estado de los intentos en la base. Las pruebas comparan el antes y el después en lugar de esperar
+     * tablas vacías, para que no dependan de si el seed dev (#4) ha cargado intentos de demostración.
+     */
+    private record Foto(List<Long> intentos, long selecciones, long opciones) {
+    }
+
+    private Foto foto() {
+        em.flush();
+        return new Foto(
+                jdbc.queryForList("select id from realizacion_test order by id", Long.class),
+                jdbc.queryForObject("select count(*) from respuesta_seleccionada", Long.class),
+                jdbc.queryForObject("select count(*) from respuesta_seleccionada_respuesta", Long.class));
+    }
+
+    /** Ids de los intentos de ese usuario sobre el test demo, en orden de creación. */
+    private List<Long> idsIntentos(String email) {
+        em.flush();
+        return jdbc.queryForList(
+                "select r.id from realizacion_test r join users u on u.id = r.usuario_id "
+                        + "where u.email = ? and r.test_id = ? order by r.id", Long.class, email, testId());
+    }
+
+    /** Filas completas de los intentos de ese usuario sobre el test demo, en orden de creación. */
+    private List<Map<String, Object>> filasIntentos(String email) {
+        em.flush();
+        return jdbc.queryForList(
+                "select r.* from realizacion_test r join users u on u.id = r.usuario_id "
+                        + "where u.email = ? and r.test_id = ? order by r.id", email, testId());
+    }
+
+    private Map<String, Object> fila(long intentoId) {
+        em.flush();
+        return jdbc.queryForMap("select * from realizacion_test where id = ?", intentoId);
+    }
+
+    private long contarDelIntento(String tabla, long intentoId) {
+        em.flush();
+        String sql = tabla.equals("respuesta_seleccionada")
+                ? "select count(*) from respuesta_seleccionada where realizacion_id = ?"
+                : "select count(*) from respuesta_seleccionada_respuesta x join respuesta_seleccionada rs "
+                        + "on rs.id = x.respuesta_seleccionada_id where rs.realizacion_id = ?";
+        return jdbc.queryForObject(sql, Long.class, intentoId);
+    }
+
+    private long idDevuelto(String json) {
+        return ((Number) JsonPath.read(json, "$.id")).longValue();
+    }
+
     @Test
     void todoCorrecto_da10_guardaElIntentoDelUsuarioAutenticado_yDevuelveElDetalle() throws Exception {
         String token = login("javier@opos.es");
-        mvc.perform(post("/api/tests/" + testId() + "/attempts").header("Authorization", "Bearer " + token)
+        List<Long> intentosAntes = idsIntentos("javier@opos.es");
+        long selTotalesAntes = contar("respuesta_seleccionada");
+        String json = mvc.perform(post("/api/tests/" + testId() + "/attempts").header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body(95, correctasPorPregunta())))
                 .andExpect(status().isCreated())
@@ -107,15 +158,22 @@ class AttemptEndpointIntegrationTest {
                 .andExpect(jsonPath("$.puntuacionMaxima").value(3.75))
                 .andExpect(jsonPath("$.tiempoEmpleadoSegundos").value(95))
                 .andExpect(jsonPath("$.preguntas.length()").value(4))
-                .andExpect(jsonPath("$.preguntas[*].acertada").value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is(true))));
+                .andExpect(jsonPath("$.preguntas[*].acertada").value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is(true))))
+                .andReturn().getResponse().getContentAsString();
 
-        // Guardado: un intento del usuario autenticado, una selección por pregunta y 1+1+1+3 opciones marcadas
-        assertThat(contar("realizacion_test")).isEqualTo(1);
-        assertThat(jdbc.queryForObject(
-                "select count(*) from realizacion_test r join users u on u.id = r.usuario_id where u.email = 'javier@opos.es'",
-                Long.class)).isEqualTo(1);
-        assertThat(contar("respuesta_seleccionada")).isEqualTo(4);
-        assertThat(contar("respuesta_seleccionada_respuesta")).isEqualTo(6);
+        // Guardado: exactamente un intento nuevo, el devuelto, del usuario autenticado y sobre este test;
+        // los que ya tuviera siguen ahí. Una selección por pregunta y 1+1+1+3 opciones marcadas.
+        long nuevo = idDevuelto(json);
+        List<Long> esperados = new ArrayList<>(intentosAntes);
+        esperados.add(nuevo);
+        assertThat(idsIntentos("javier@opos.es")).isEqualTo(esperados);
+        assertThat(intentosAntes).doesNotContain(nuevo);
+        Map<String, Object> guardado = fila(nuevo);
+        assertThat(((Number) guardado.get("tiempo_empleado_segundos")).intValue()).isEqualTo(95);
+        assertThat((java.math.BigDecimal) guardado.get("nota_sobre_diez")).isEqualByComparingTo("10");
+        assertThat(contarDelIntento("respuesta_seleccionada", nuevo)).isEqualTo(4);
+        assertThat(contarDelIntento("respuesta_seleccionada_respuesta", nuevo)).isEqualTo(6);
+        assertThat(contar("respuesta_seleccionada")).isEqualTo(selTotalesAntes + 4);
     }
 
     @Test
@@ -154,26 +212,27 @@ class AttemptEndpointIntegrationTest {
         correctas.set(0, List.of(correctas.get(1).get(0))); // la opción correcta de la pregunta 2 marcada en la 1
 
         String token = login("javier@opos.es");
+        Foto antes = foto();
         mvc.perform(post("/api/tests/" + testId() + "/attempts").header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON).content(body(5, correctas)))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
                 .andExpect(jsonPath("$.title").value("Respuesta no válida para la pregunta"));
 
-        assertThat(contar("realizacion_test")).isZero();
-        assertThat(contar("respuesta_seleccionada")).isZero();
+        assertThat(foto()).isEqualTo(antes);
     }
 
     @Test
     void preguntaQueNoEsDelTest_seRechazaConProblemDetail400() throws Exception {
         String token = login("javier@opos.es");
+        Foto antes = foto();
         mvc.perform(post("/api/tests/" + testId() + "/attempts").header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"tiempoEmpleadoSegundos\":1,\"selecciones\":[{\"preguntaId\":999999,\"respuestaIds\":[1]}]}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
                 .andExpect(jsonPath("$.title").value("Respuesta no válida para la pregunta"));
-        assertThat(contar("realizacion_test")).isZero();
+        assertThat(foto()).isEqualTo(antes);
     }
 
     @Test
@@ -182,26 +241,31 @@ class AttemptEndpointIntegrationTest {
         Long vacio = jdbc.queryForObject("select id from test where nombre = 'Test vacío de prueba'", Long.class);
 
         String token = login("javier@opos.es");
+        Foto antes = foto();
         mvc.perform(post("/api/tests/" + vacio + "/attempts").header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"tiempoEmpleadoSegundos\":1,\"selecciones\":[]}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
                 .andExpect(jsonPath("$.title").value("Test sin preguntas"));
+        assertThat(foto()).isEqualTo(antes);
     }
 
     @Test
     void testInexistente_devuelve404() throws Exception {
         String token = login("javier@opos.es");
+        Foto antes = foto();
         mvc.perform(post("/api/tests/999999/attempts").header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"tiempoEmpleadoSegundos\":1,\"selecciones\":[]}"))
                 .andExpect(status().isNotFound());
+        assertThat(foto()).isEqualTo(antes);
     }
 
     @Test
     void datosInvalidos_devuelven400ConErroresPorCampo() throws Exception {
         String token = login("javier@opos.es");
+        Foto antes = foto();
         mvc.perform(post("/api/tests/" + testId() + "/attempts").header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"tiempoEmpleadoSegundos\":-5,\"selecciones\":[]}"))
@@ -210,31 +274,57 @@ class AttemptEndpointIntegrationTest {
         mvc.perform(post("/api/tests/" + testId() + "/attempts").header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
+        assertThat(foto()).isEqualTo(antes);
     }
 
     @Test
     void sinToken_devuelve401ProblemDetail_yNoSeGuarda() throws Exception {
+        Foto antes = foto();
         mvc.perform(post("/api/tests/" + testId() + "/attempts").contentType(MediaType.APPLICATION_JSON)
                         .content(body(5, correctasPorPregunta())))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith("application/problem+json"));
-        assertThat(contar("realizacion_test")).isZero();
+        assertThat(foto()).isEqualTo(antes);
     }
 
     @Test
     void repetirElTest_creaOtroIntento_yConservaElPrimero_cadaUnoDeSuUsuario() throws Exception {
         String javier = login("javier@opos.es");
         String laura = login("laura@opos.es");
-        for (String token : List.of(javier, javier, laura)) {
-            mvc.perform(post("/api/tests/" + testId() + "/attempts").header("Authorization", "Bearer " + token)
-                            .contentType(MediaType.APPLICATION_JSON).content(body(5, correctasPorPregunta())))
-                    .andExpect(status().isCreated());
-        }
-        assertThat(contar("realizacion_test")).isEqualTo(3);
-        Map<String, Long> porUsuario = jdbc.queryForList(
-                        "select u.email as email, count(*) as n from realizacion_test r join users u on u.id = r.usuario_id group by u.email")
-                .stream().collect(Collectors.toMap(m -> (String) m.get("email"), m -> ((Number) m.get("n")).longValue()));
-        assertThat(porUsuario).containsEntry("javier@opos.es", 2L).containsEntry("laura@opos.es", 1L);
+        List<Long> javierAntes = idsIntentos("javier@opos.es");
+        List<Long> lauraAntes = idsIntentos("laura@opos.es");
+        List<Map<String, Object>> filasJavierAntes = filasIntentos("javier@opos.es");
+        List<Map<String, Object>> filasLauraAntes = filasIntentos("laura@opos.es");
+
+        long primero = crearIntento(javier);
+        Map<String, Object> primeroGuardado = fila(primero);
+        long segundo = crearIntento(javier);
+        long deLaura = crearIntento(laura);
+
+        // Tres intentos nuevos y distintos, cada uno de su usuario; se suman a los que ya hubiera
+        assertThat(List.of(primero, segundo, deLaura)).doesNotHaveDuplicates();
+        List<Long> javierEsperados = new ArrayList<>(javierAntes);
+        javierEsperados.addAll(List.of(primero, segundo));
+        List<Long> lauraEsperados = new ArrayList<>(lauraAntes);
+        lauraEsperados.add(deLaura);
+        assertThat(idsIntentos("javier@opos.es")).isEqualTo(javierEsperados);
+        assertThat(idsIntentos("laura@opos.es")).isEqualTo(lauraEsperados);
+
+        // El primer intento no cambia al crear el segundo, y los anteriores tampoco
+        assertThat(fila(primero)).isEqualTo(primeroGuardado);
+        assertThat(contarDelIntento("respuesta_seleccionada", primero)).isEqualTo(4);
+        assertThat(contarDelIntento("respuesta_seleccionada_respuesta", primero)).isEqualTo(6);
+        assertThat(filasIntentos("javier@opos.es").subList(0, javierAntes.size())).isEqualTo(filasJavierAntes);
+        assertThat(filasIntentos("laura@opos.es").subList(0, lauraAntes.size())).isEqualTo(filasLauraAntes);
+    }
+
+    /** Envía un intento con todo correcto y devuelve el id que informa la API. */
+    private long crearIntento(String token) throws Exception {
+        String json = mvc.perform(post("/api/tests/" + testId() + "/attempts").header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON).content(body(5, correctasPorPregunta())))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return idDevuelto(json);
     }
 
     @Test

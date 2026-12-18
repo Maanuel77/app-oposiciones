@@ -30,6 +30,16 @@ export const routes: Routes = [
       { path: 'tags', component: TagManagementPageComponent, canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
 
       // Miguel Ángel — preguntas y precisión.
+      {
+        path: 'questions',
+        loadComponent: () => import('./features/questions/pages/question-bank-page.component')
+          .then(m => m.QuestionBankPageComponent),
+      },
+      {
+        path: 'questions/preview/:testId',
+        loadComponent: () => import('./features/questions/pages/test-admin-preview.component')
+          .then(m => m.TestAdminPreviewComponent),
+      },
 
       // Manuel — intentos, corrección, historial y evolución.
       // Vista previa con datos simulados de la pantalla de corrección (#18, fase 1). Solo en desarrollo:

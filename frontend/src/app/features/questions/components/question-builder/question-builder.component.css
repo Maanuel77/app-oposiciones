@@ -1,6 +1,6 @@
 .question-builder {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.15rem;
   max-width: 62rem;
   padding: clamp(1rem, 3vw, 2rem);
   border: 1px solid #d5e1dc;
@@ -14,6 +14,7 @@
   gap: .6rem;
   flex-wrap: wrap;
 }
+.builder-header { padding-bottom: .75rem; border-bottom: 1px solid #e1ebe4; }
 .builder-header { justify-content: space-between; }
 h2 { margin: 0; }
 .points, .type-badge {
@@ -23,14 +24,18 @@ h2 { margin: 0; }
   font-weight: 600;
 }
 .field { display: grid; gap: .4rem; }
-fieldset { display: grid; gap: .7rem; }
+fieldset { display: grid; gap: .7rem; border: 0; padding: 0; }
 legend { font-size: 1.15rem; font-weight: 600; }
 .type-badge { justify-self: start; margin: 0; }
 .answer-text { flex: 1 1 14rem; }
 .correct { display: flex; align-items: center; gap: .4rem; }
+.answer-row { padding: .55rem; border: 1px solid #e0e9e3; border-radius: .6rem; }
+.answer-row:has(input:checked) { background: #f0f7f1; border-color: #a7ccb1; }
+.form-control { border-color: #d5e0da; border-radius: .55rem; color: #173d34; }
+.btn-success { background: #006142; border-color: #006142; }
 .error { color: #a52b20; margin: .25rem 0 0; }
 .requirements { color: #66510f; margin: 0; }
-footer { justify-content: flex-end; }
+footer { justify-content: flex-end; border-top: 1px solid #e1ebe4; padding-top: .85rem; }
 @media (max-width: 36rem) {
   .answer-text { flex-basis: 100%; }
 }

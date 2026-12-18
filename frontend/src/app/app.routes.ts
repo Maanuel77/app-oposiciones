@@ -29,6 +29,12 @@ export const routes: Routes = [
       // Miguel Ángel — preguntas y precisión.
 
       // Manuel — intentos, corrección, historial y evolución.
+      {
+        // Mismo enlace que ya usa el botón «Realizar test» del catálogo (#9): /tests/:id/attempt
+        path: 'tests/:testId/attempt',
+        loadComponent: () =>
+          import('./features/attempts/pages/take-exam-page.component').then((m) => m.TakeExamPageComponent),
+      },
     ],
   },
 ];

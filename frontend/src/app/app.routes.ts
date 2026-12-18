@@ -4,6 +4,8 @@ import { LoginPageComponent } from './features/auth/login-page/login-page.compon
 import { RegisterPageComponent } from './features/auth/register-page/register-page.component';
 import { authGuard } from './core/auth/auth.guard';
 import { TestCatalogPageComponent } from './features/tests/test-catalog-page.component';
+import { roleGuard } from './core/auth/role.guard';
+import { TagManagementPageComponent } from './features/tags/tag-management-page.component';
 
 // Angular fija ngDevMode a false en los builds de producción y el compilador elimina el código muerto.
 declare const ngDevMode: boolean | object;
@@ -25,6 +27,7 @@ export const routes: Routes = [
 
       // Daniel — tests, etiquetas y rendimiento por etiqueta.
       { path: 'tests', component: TestCatalogPageComponent },
+      { path: 'tags', component: TagManagementPageComponent, canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
 
       // Miguel Ángel — preguntas y precisión.
 
@@ -42,6 +45,12 @@ export const routes: Routes = [
             },
           ]
         : []),
+      {
+        // Mismo enlace que ya usa el botón «Realizar test» del catálogo (#9): /tests/:id/attempt
+        path: 'tests/:testId/attempt',
+        loadComponent: () =>
+          import('./features/attempts/pages/take-exam-page.component').then((m) => m.TakeExamPageComponent),
+      },
     ],
   },
 ];

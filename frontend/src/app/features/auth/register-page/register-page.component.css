@@ -1,0 +1,231 @@
+/* [IA] */
+.auth-page {
+  min-height: 100vh;
+  background: #f5f6f5;
+}
+
+.auth-brand-panel {
+  background: #063727;
+  color: #fff;
+}
+
+.auth-brand-top {
+  flex-shrink: 0;
+  padding: 2.5rem 2.25rem 1.75rem;
+}
+
+.oposita-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.oposita-logo {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.oposita-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.oposita-tagline {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.auth-hero-media {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+  background: #042a1e;
+}
+
+.auth-hero-img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.auth-brand-bottom {
+  flex-shrink: 0;
+  padding: 2rem 2.25rem 2.5rem;
+}
+
+.auth-kicker {
+  margin-bottom: 0.75rem;
+  color: #dfb654;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.auth-hero-title {
+  margin-bottom: 1rem;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.auth-hero-subtitle {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.92rem;
+}
+
+.auth-form-panel {
+  background: #f5f6f5;
+}
+
+.auth-form-container {
+  max-width: 26rem;
+}
+
+.auth-title {
+  color: #063727;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.auth-subtitle {
+  color: #5f6b66;
+  font-size: 0.88rem;
+}
+
+.form-label {
+  color: #2b3531;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.input-wrapper {
+  position: relative;
+}
+
+.input-icon {
+  position: absolute;
+  top: 50%;
+  left: 0.85rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: #7d8883;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.form-control {
+  min-height: 2.75rem;
+  background-color: #fff;
+  border: 1px solid #d4dcd8;
+  border-radius: 0.5rem;
+  font-size: 0.92rem;
+}
+
+.form-control.with-icon {
+  padding-left: 2.5rem;
+}
+
+.form-control:focus {
+  border-color: #063727;
+  box-shadow: 0 0 0 0.15rem rgba(6, 55, 39, 0.15);
+}
+
+.form-control.is-valid {
+  border-color: #3d8b63;
+  background-image: none;
+}
+
+.field-valid {
+  color: #2c7a56;
+  font-size: 0.78rem;
+}
+
+.field-hint {
+  color: #6c7772;
+  font-size: 0.78rem;
+}
+
+.feedback-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
+}
+
+.role-notice {
+  padding: 0.75rem 0.9rem;
+  background: #eaf1f9;
+  border: 1px solid #c7d8ec;
+  border-radius: 0.5rem;
+}
+
+.role-notice-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+  color: #235c9c;
+}
+
+.role-notice-title {
+  color: #235c9c;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.role-notice-text {
+  color: #5b6b7f;
+  font-size: 0.76rem;
+}
+
+.btn-brand {
+  min-height: 2.75rem;
+  background-color: #063727;
+  border-color: #063727;
+  border-radius: 0.5rem;
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.btn-brand:hover:not(:disabled) {
+  background-color: #042a1e;
+  border-color: #042a1e;
+  color: #fff;
+}
+
+.btn-brand:disabled {
+  background-color: #e1e8e2;
+  border-color: #e1e8e2;
+  color: #7b8b80;
+  opacity: 1;
+}
+
+.auth-footer-link {
+  color: #5f6b66;
+  font-size: 0.85rem;
+}
+
+.auth-footer-link a {
+  color: #063727;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+@media (min-width: 992px) {
+  .auth-hero-media {
+    flex-grow: 1;
+    height: auto;
+    min-height: 260px;
+  }
+}

@@ -19,6 +19,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SQLRestriction;
 
 /**
  * Metadatos de un test y sus asociaciones con las entidades de #1 y #3.
@@ -57,6 +58,7 @@ public class Test {
     private Set<Etiqueta> etiquetas = new LinkedHashSet<>();
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "test")
+    @SQLRestriction("archivada = false")
     private Set<Pregunta> preguntas = new LinkedHashSet<>();
 
     protected Test() {

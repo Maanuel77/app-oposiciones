@@ -24,6 +24,16 @@ export const routes: Routes = [
       { path: 'tests', component: TestCatalogPageComponent },
 
       // Miguel Ángel — preguntas y precisión.
+      {
+        path: 'questions',
+        loadComponent: () => import('./features/questions/pages/question-bank-page.component')
+          .then(m => m.QuestionBankPageComponent),
+      },
+      {
+        path: 'questions/preview/:testId',
+        loadComponent: () => import('./features/questions/pages/test-admin-preview.component')
+          .then(m => m.TestAdminPreviewComponent),
+      },
 
       // Manuel — intentos, corrección, historial y evolución.
     ],

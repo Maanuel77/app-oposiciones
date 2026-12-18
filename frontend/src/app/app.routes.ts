@@ -5,6 +5,9 @@ import { RegisterPageComponent } from './features/auth/register-page/register-pa
 import { authGuard } from './core/auth/auth.guard';
 import { TestCatalogPageComponent } from './features/tests/test-catalog-page.component';
 
+// Angular fija ngDevMode a false en los builds de producción y el compilador elimina el código muerto.
+declare const ngDevMode: boolean | object;
+
 export const routes: Routes = [
   // Javier — auth
   // [PROPIA]
@@ -26,6 +29,19 @@ export const routes: Routes = [
       // Miguel Ángel — preguntas y precisión.
 
       // Manuel — intentos, corrección, historial y evolución.
+      // Vista previa con datos simulados de la pantalla de corrección (#18, fase 1). Solo en desarrollo:
+      // no debe llegar al bundle de producción (se comprueba en el build).
+      ...(ngDevMode
+        ? [
+            {
+              path: 'dev/attempt-review',
+              loadComponent: () =>
+                import('./features/attempts/dev/attempt-review-preview.component').then(
+                  (m) => m.AttemptReviewPreviewComponent,
+                ),
+            },
+          ]
+        : []),
     ],
   },
 ];

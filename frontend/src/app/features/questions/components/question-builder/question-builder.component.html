@@ -1,0 +1,67 @@
+<form [formGroup]="form" (ngSubmit)="save()" class="question-builder" novalidate>
+  <header class="builder-header">
+    <h2>Editor de preguntas</h2>
+    <span class="points">Suma del test (en vivo) · {{ totalPoints | number:'1.0-2' }} pts</span>
+  </header>
+
+  <div class="field">
+    <label for="enunciado">Enunciado</label>
+    <textarea id="enunciado" class="form-control" formControlName="enunciado" rows="3"></textarea>
+    @if (form.controls.enunciado.touched && form.controls.enunciado.invalid) {
+      <p class="error">Escribe un enunciado de hasta 2000 caracteres.</p>
+    }
+  </div>
+  <div class="field">
+    <label for="puntuacion">Puntuación</label>
+    <input id="puntuacion" class="form-control" type="number" min="0.1" step="0.01" formControlName="puntuacion">
+    @if (form.controls.puntuacion.touched && form.controls.puntuacion.invalid) {
+      <p class="error">La puntuación debe ser al menos 0,1.</p>
+    }
+  </div>
+
+  <fieldset formArrayName="respuestas">
+    <legend>Opciones de respuesta</legend>
+    <p class="type-badge" aria-live="polite">
+      @if (correctCount === 0) { Sin respuesta correcta }
+      @else if (correctCount === 1) { Respuesta única }
+      @else { Multirrespuesta }
+    </p>
+    @for (answer of answers.controls; track answer; let i = $index) {
+      <div class="answer-row" [formGroupName]="i">
+        <label class="correct">
+          <input type="checkbox" class="form-check-input" formControlName="esCorrecta">
+          Correcta {{ i + 1 }}
+        </label>
+        <div class="answer-text">
+          <label class="visually-hidden" [for]="'answer-' + i">Texto de opción {{ i + 1 }}</label>
+          <input class="form-control" [id]="'answer-' + i" formControlName="texto" placeholder="Escribe el texto de la opción">
+          @if (answer.controls.texto.touched && answer.controls.texto.invalid) {
+            <p class="error">Escribe una opción de hasta 1000 caracteres.</p>
+          }
+        </div>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="i === 0"
+          (click)="moveAnswer(i, i - 1)" [attr.aria-label]="'Subir opción ' + (i + 1)">↑</button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="i === answers.length - 1"
+          (click)="moveAnswer(i, i + 1)" [attr.aria-label]="'Bajar opción ' + (i + 1)">↓</button>
+        <button type="button" class="btn btn-outline-danger" (click)="removeAnswer(i)"
+          [attr.aria-label]="'Eliminar opción ' + (i + 1)">Eliminar</button>
+      </div>
+    }
+    <button type="button" class="btn btn-outline-success" (click)="addAnswer()">Añadir opción</button>
+    @if (answers.invalid) {
+      <p class="requirements" aria-live="polite">Se necesitan al menos dos opciones con texto y una correcta.</p>
+    }
+  </fieldset>
+
+  <div class="field">
+    <label for="explicacion">Explicación (opcional)</label>
+    <textarea id="explicacion" class="form-control" formControlName="explicacion" rows="3"></textarea>
+    @if (form.controls.explicacion.touched && form.controls.explicacion.invalid) {
+      <p class="error">La explicación admite hasta 2000 caracteres.</p>
+    }
+  </div>
+  <footer>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancelled.emit()">Cancelar</button>
+    <button type="submit" class="btn btn-success" [disabled]="form.invalid">Guardar pregunta</button>
+  </footer>
+</form>

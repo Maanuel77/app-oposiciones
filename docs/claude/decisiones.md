@@ -18,6 +18,9 @@ Formato: una fila por decisión. Si una decisión cambia, no la borres: márcala
 | D-08 | 16/12/2026 | El material docente (`docs/docentes/`) no se sube al repositorio público; cada integrante lo copia en local. | Equipo | — |
 | D-09 | 18/12/2026 | Al borrar una pregunta utilizada en una realización, desaparece del test activo y se conserva para el historial. Se aplica borrado lógico a las preguntas. | Equipo, decisión comunicada en sesión | #13, #17, #19 |
 | D-10 | 18/12/2026 | Al editar una pregunta se archiva su versión anterior y se crea una nueva versión activa con nuevas respuestas. Las realizaciones conservan la versión anterior. | Equipo, decisión comunicada en sesión | #13, #17, #19 |
+| D-12 | 17/12/2026 | Los catálogos paginados con asociaciones de colección consultan primero una página de IDs y cargan sus relaciones en una segunda consulta con `@EntityGraph`; la consulta de IDs determina total y límites. No se desactiva `fail_on_pagination_over_collection_fetch`. | Decisión del responsable en sesión de trabajo de issue #9 | #7, #9, #15, #19 |
+| D-13 | 17/12/2026 | ADMIN y el creador pueden gestionar sus propios tests; la API debe validar rol o propiedad para cada operación. | Decisión del responsable en sesión de trabajo de issue #9 | #9, #11, #13 |
+| D-14 | 17/12/2026 | Al seleccionar varias etiquetas en el catálogo, se muestran tests que tengan al menos una de ellas (OR). | Decisión del responsable en sesión de trabajo de issue #9 | #9 |
 
 ## Decisiones pendientes
 
@@ -27,7 +30,7 @@ Resuélvelas cuando toques su funcionalidad (pregunta con el protocolo); no bloq
 | --- | --- | --- |
 | P-01 | ¿Cómo se crea el primer ADMIN en prod sin semillas ni registro privilegiado? (variable de entorno al arrancar, comando manual SQL, endpoint protegido…) | #5, #7, entrega |
 | P-02 | Queda pendiente decidir cómo conservar el historial al editar o borrar tests. El borrado y la edición de preguntas se resolvieron en D-09 y D-10. | #11, #13, #17, #19 |
-| P-03 | Gestión de tests/preguntas: ¿la hace el creador, solo ADMIN o ambos? Acordar por operación. | #10, #11, #13 |
+| P-03 | Gestión de tests/preguntas: ¿la hace el creador, solo ADMIN o ambos? Resuelta por D-13. | #10, #11, #13 |
 | P-04 | Tamaño de página por defecto/máximo, redondeo de nota, selecciones duplicadas en la petición, test con 0 puntos. | #9, #15, #17, #19 |
-| P-05 | Estrategia para paginar con grafos de colección sin desactivar `fail_on_pagination_over_collection_fetch` (IDs + segunda consulta, proyección…). | #7, #9, #15, #19 |
+| P-05 | Estrategia para paginar con grafos de colección sin desactivar `fail_on_pagination_over_collection_fetch` (IDs + segunda consulta, proyección…). Resuelta por D-12. | #7, #9, #15, #19 |
 | P-06 | El README dice «aprobada por los Code Owners» y el guion exige dos compañeros: ¿se actualiza el README? | README |

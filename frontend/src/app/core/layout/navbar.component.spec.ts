@@ -16,10 +16,19 @@ describe('NavbarComponent', () => {
     fixture.detectChanges();
 
     const links = Array.from(
-      fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>,
+      fixture.nativeElement.querySelectorAll('nav a') as NodeListOf<HTMLAnchorElement>,
       (link) => link.textContent?.trim(),
     );
-    expect(links).toEqual(['OpoPrep', 'Catálogo', 'Mis intentos', 'Estadísticas']);
+    expect(links).toEqual(['Catálogo', 'Mis intentos', 'Estadísticas']);
+  });
+
+  it('displays the current user name and initials when available', () => {
+    const fixture = TestBed.createComponent(NavbarComponent);
+    fixture.componentRef.setInput('userName', 'Lucía Romero');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.user-indicator').textContent).toContain('Lucía Romero');
+    expect(fixture.nativeElement.querySelector('.avatar').textContent.trim()).toBe('LR');
   });
 
   it('shows administration links only when isAdmin is true', () => {

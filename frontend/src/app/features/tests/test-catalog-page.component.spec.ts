@@ -1,0 +1,61 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { TestCatalogPageComponent } from './test-catalog-page.component';
+import { TestCatalogPage } from './test-catalog.model';
+import { TestCatalogService } from './test-catalog.service';
+
+describe('TestCatalogPageComponent', () => {
+  const result: TestCatalogPage = {
+    content: [{
+      id: 8, nombre: 'Constitución', descripcion: null, tiempoLimiteMinutos: 30,
+      etiquetas: [{ id: 2, nombre: 'Derecho', color: '#006142' }],
+      numeroPreguntas: 20, creadorId: 4, creadorNombre: 'Lucía',
+    }],
+    page: { number: 0, size: 10, totalElements: 11, totalPages: 2 },
+  };
+  const catalog = vi.fn(() => of(result));
+
+  beforeEach(() => {
+    localStorage.removeItem(environment.userStorageKey);
+    catalog.mockClear();
+    TestBed.configureTestingModule({
+      imports: [TestCatalogPageComponent],
+      providers: [provideRouter([]), { provide: TestCatalogService, useValue: { catalog } }],
+    });
+  });
+
+  afterEach(() => localStorage.removeItem(environment.userStorageKey));
+
+  it('renders cards, tag filters and page controls', () => {
+    const fixture = TestBed.createComponent(TestCatalogPageComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.test-card h2')?.textContent).toContain('Constitución');
+    expect(root.querySelector('.card-meta')?.textContent).toContain('20 preguntas');
+    expect(root.querySelector('.manage-actions')).toBeNull();
+    const tag = Array.from(root.querySelectorAll<HTMLButtonElement>('.tag-chip'))
+      .find((button) => button.textContent?.includes('Derecho'))!;
+    tag.click();
+    fixture.detectChanges();
+    expect(tag.getAttribute('aria-pressed')).toBe('true');
+    expect(catalog).toHaveBeenLastCalledWith('', [2], 0);
+    root.querySelector<HTMLButtonElement>('[aria-label="Página siguiente"]')!.click();
+    expect(catalog).toHaveBeenLastCalledWith('', [2], 1);
+  });
+
+  it('shows management actions for the creator and administrators', () => {
+    localStorage.setItem(environment.userStorageKey, JSON.stringify({ id: 4, nombre: 'Lucía', rol: 'USER' }));
+    const fixture = TestBed.createComponent(TestCatalogPageComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.manage-actions')?.textContent).toContain('Editar');
+    fixture.destroy();
+
+    localStorage.setItem(environment.userStorageKey, JSON.stringify({ id: 9, nombre: 'Admin', rol: 'ADMIN' }));
+    const admin = TestBed.createComponent(TestCatalogPageComponent);
+    admin.detectChanges();
+    expect(admin.nativeElement.querySelector('.manage-actions')?.textContent).toContain('Preguntas');
+    expect(admin.nativeElement.querySelector('.create-link')).not.toBeNull();
+  });
+});

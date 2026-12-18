@@ -3,6 +3,7 @@ import { MainLayoutComponent } from './core/layout/main-layout.component';
 import { LoginPageComponent } from './features/auth/login-page/login-page.component';
 import { RegisterPageComponent } from './features/auth/register-page/register-page.component';
 import { authGuard } from './core/auth/auth.guard';
+import { TestCatalogPageComponent } from './features/tests/test-catalog-page.component';
 
 export const routes: Routes = [
   // Javier — auth
@@ -16,9 +17,11 @@ export const routes: Routes = [
     // [PROPIA]
     canActivate: [authGuard],
     children: [
-      // Javier — usuarios y actividad.
+      { path: '', pathMatch: 'full', redirectTo: 'tests' },
+      // Javier — auth, usuarios y actividad.
 
       // Daniel — tests, etiquetas y rendimiento por etiqueta.
+      { path: 'tests', component: TestCatalogPageComponent },
 
       // Miguel Ángel — preguntas y precisión.
 

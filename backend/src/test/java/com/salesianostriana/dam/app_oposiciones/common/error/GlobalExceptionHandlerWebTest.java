@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.beans.factory.annotation.Autowired;
 
 @WebMvcTest(
+        controllers = GlobalExceptionHandlerWebTest.ValidationEndpoint.class,
         properties = "spring.config.name=validation-test")
 @AutoConfigureMockMvc(addFilters = false)
 @Import({GlobalExceptionHandler.class, GlobalExceptionHandlerWebTest.ValidationEndpoint.class})

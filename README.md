@@ -26,6 +26,16 @@ app-oposiciones/
 
 El reparto de paquetes, módulos y bloques de `data.sql` está en [`docs/ARQUITECTURA_Y_REPARTO.md`](docs/ARQUITECTURA_Y_REPARTO.md).
 
+## Imágenes de la aplicación
+
+Angular sirve estos recursos desde `frontend/public/images/`.
+
+| Recurso | Dirección pública | Uso |
+| --- | --- | --- |
+| `logo.webp` | `/images/logo.webp` | Logo de la aplicación |
+| `login-examen.webp` | `/images/login-examen.webp` | Pantalla de acceso |
+| `dashboard-sevilla.webp` | `/images/dashboard-sevilla.webp` | Área de estudio |
+
 ## Regla de oro de los IDEs
 
 Cada subproyecto se abre **directamente** en su IDE, nunca la raíz del monorepo:

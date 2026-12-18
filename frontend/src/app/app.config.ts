@@ -7,14 +7,16 @@ import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
+// [IA]
+import { jwtInterceptor } from './core/auth/jwt.interceptor';
 import { problemDetailInterceptor } from './core/interceptors/problem-detail.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    // Compose future shared interceptors (including JWT from issue #6) here.
-    provideHttpClient(withInterceptors([problemDetailInterceptor])),
+    // [IA MODIFICADA]
+    provideHttpClient(withInterceptors([jwtInterceptor, problemDetailInterceptor])),
     importProvidersFrom(NgbModule),
   ],
 };

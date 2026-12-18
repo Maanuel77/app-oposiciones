@@ -35,6 +35,10 @@ public class Pregunta {
     @Column(length = 2000)
     private String explicacion;
 
+    // Las preguntas archivadas siguen disponibles para las realizaciones anteriores.
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean archivada;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "test_id", nullable = false)
     private Test test;
@@ -80,6 +84,14 @@ public class Pregunta {
 
     public Long getId() {
         return id;
+    }
+
+    public void archivar() {
+        this.archivada = true;
+    }
+
+    public boolean isArchivada() {
+        return archivada;
     }
 
     public String getEnunciado() {

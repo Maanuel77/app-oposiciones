@@ -8,11 +8,13 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 @AtLeastOneCorrectAnswer
 public record SaveQuestionRequestDto(
-        @NotBlank String enunciado,
-        @DecimalMin("0.1") BigDecimal puntuacion,
-        String explicacion,
-        @NotEmpty @Size(min = 2) List<@Valid SaveAnswerRequestDto> respuestas) {}
+                @NotBlank String enunciado,
+                @NotNull @DecimalMin("0.1") BigDecimal puntuacion,
+                String explicacion,
+                @NotEmpty @Size(min = 2) List<@NotNull @Valid SaveAnswerRequestDto> respuestas) {
+}

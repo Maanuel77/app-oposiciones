@@ -10,6 +10,8 @@ import java.lang.annotation.*;
 @Documented
 public @interface AtLeastOneCorrectAnswer {
     String message() default "Debe haber al menos una respuesta correcta";
+
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

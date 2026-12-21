@@ -24,7 +24,7 @@ function nonBlank(control: AbstractControl<string>) {
 })
 export class QuestionBuilderComponent implements OnChanges {
   @Input() question: QuestionDraft | null = null;
-  // Include only the other questions when editing the current one.
+  @Input() saving = false;
   readonly etiquetas: EtiquetaPregunta[] = ['FACIL', 'MEDIO', 'DIFICIL', 'SIMULACRO'];
   @Output() readonly saved = new EventEmitter<QuestionDraft>();
   @Output() readonly cancelled = new EventEmitter<void>();
@@ -84,6 +84,7 @@ export class QuestionBuilderComponent implements OnChanges {
   }
 
   save(): void {
+    if (this.saving) return;
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     const value = this.form.getRawValue();

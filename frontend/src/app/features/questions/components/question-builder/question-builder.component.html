@@ -60,7 +60,7 @@
     }
   </div>
   <footer>
-    <button type="button" class="btn btn-outline-secondary" (click)="cancelled.emit()">Cancelar</button>
-    <button type="submit" class="btn btn-success" [disabled]="form.invalid">Guardar pregunta</button>
+    <button type="button" class="btn btn-outline-secondary" [disabled]="saving" (click)="cancelled.emit()">Cancelar</button>
+    <button type="submit" class="btn btn-success" [disabled]="saving">{{ saving ? 'Guardando…' : 'Guardar pregunta' }}</button>
   </footer>
 </form>

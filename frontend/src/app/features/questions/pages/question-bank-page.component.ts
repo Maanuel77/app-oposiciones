@@ -4,6 +4,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, Subscription } from 'rxjs';
+import { finalize } from 'rxjs';
 import { QuestionBuilderComponent } from '../components/question-builder/question-builder.component';
 import { AdminQuestion, QuestionBankPage } from '../models/question-bank.model';
 import { EtiquetaPregunta, QuestionDraft } from '../models/question.model';
@@ -50,7 +51,7 @@ import { QuestionBankService } from '../services/question-bank.service';
         </section>
       </ng-container>
       <ng-template #editView>
-        <app-question-builder [question]="draft()" (saved)="save($event)" (cancelled)="close()" />
+        <app-question-builder [question]="draft()" [saving]="saving()" (saved)="save($event)" (cancelled)="close()" />
       </ng-template>
     </section>
   `,
@@ -77,6 +78,7 @@ export class QuestionBankPageComponent {
   readonly editingId = signal<number | null>(null);
   readonly deleting = signal<number | null>(null);
   readonly loading = signal(false);
+  readonly saving = signal(false);
   readonly error = signal<string | null>(null);
 
   constructor() {
@@ -108,9 +110,12 @@ export class QuestionBankPageComponent {
   }
   close() { this.editor.set(false); this.load(this.page()?.page.number ?? 0); }
   save(draft: QuestionDraft) {
+    if (this.saving()) return;
+    this.error.set(null);
+    this.saving.set(true);
     const id = this.editingId();
     (id === null ? this.service.create(draft) : this.service.update(id, draft))
-      .pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      .pipe(takeUntilDestroyed(this.destroy), finalize(() => this.saving.set(false))).subscribe({
         next: () => this.close(), error: (e: HttpErrorResponse) => this.error.set(this.message(e)),
       });
   }

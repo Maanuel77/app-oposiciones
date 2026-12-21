@@ -62,6 +62,14 @@ export const routes: Routes = [
           import('./features/attempts/pages/attempt-history-page.component').then((m) => m.AttemptHistoryPageComponent),
       },
       {
+        // Dashboard de estadísticas (#20). «Estadísticas» del navbar ya apunta aquí; la API autoriza cada gráfico.
+        path: 'stats',
+        loadComponent: () =>
+          import('./features/stats/stats-dashboard/stats-dashboard-page.component').then(
+            (m) => m.StatsDashboardPageComponent,
+          ),
+      },
+      {
         // Mismo enlace que ya usa el botón «Realizar test» del catálogo (#9): /tests/:id/attempt
         path: 'tests/:testId/attempt',
         loadComponent: () =>

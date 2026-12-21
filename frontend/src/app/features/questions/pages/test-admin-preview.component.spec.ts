@@ -14,9 +14,9 @@ describe('TestAdminPreviewComponent', () => {
         { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ testId: '4' })) } },
         { provide: TestCatalogService, useValue: { summary: () => of({ nombre: 'Test de ejemplo' }) } },
         { provide: QuestionBankService, useValue: { preview: () => of([
-          { id: 1, testId: 4, enunciado: 'Primera', puntuacion: 1.5, multirrespuesta: false,
-            respuestas: [{ id: 1, texto: 'A', esCorrecta: true }] },
-          { id: 2, testId: 4, enunciado: 'Segunda', puntuacion: 2, multirrespuesta: true, respuestas: [] },
+          { pregunta: { id: 1, enunciado: 'Primera', multirrespuesta: false,
+            respuestas: [{ id: 1, texto: 'A', esCorrecta: true }] }, puntuacion: 1.5, orden: 0 },
+          { pregunta: { id: 2, enunciado: 'Segunda', multirrespuesta: true, respuestas: [] }, puntuacion: 2, orden: 1 },
         ]) } },
       ],
     }).compileComponents();

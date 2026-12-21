@@ -1,7 +1,7 @@
 <form [formGroup]="form" (ngSubmit)="save()" class="question-builder" novalidate>
   <header class="builder-header">
     <h2>Editor de preguntas</h2>
-    <span class="points">Suma del test (en vivo) · {{ totalPoints | number:'1.0-2' }} pts</span>
+
   </header>
 
   <div class="field">
@@ -12,11 +12,10 @@
     }
   </div>
   <div class="field">
-    <label for="puntuacion">Puntuación</label>
-    <input id="puntuacion" class="form-control" type="number" min="0.1" step="0.01" formControlName="puntuacion">
-    @if (form.controls.puntuacion.touched && form.controls.puntuacion.invalid) {
-      <p class="error">La puntuación debe ser al menos 0,1.</p>
-    }
+    <label for="etiqueta">Etiqueta</label>
+    <select id="etiqueta" class="form-select" formControlName="etiqueta">
+      @for (etiqueta of etiquetas; track etiqueta) { <option [value]="etiqueta">{{ etiqueta }}</option> }
+    </select>
   </div>
 
   <fieldset formArrayName="respuestas">

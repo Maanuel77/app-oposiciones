@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { NgbPagination } from '@ng-bootstrap/ng-bootstrap';
+import { RouterLink } from '@angular/router';
 import {
   ProblemDetailResponse,
   RolUsuario,
@@ -11,7 +12,7 @@ import {
 import { UsersService } from '../users.service';
 
 @Component({
-  imports: [ReactiveFormsModule, NgbPagination],
+  imports: [ReactiveFormsModule, NgbPagination, RouterLink],
   selector: 'app-user-admin-list-page',
   styleUrl: './user-admin-list-page-component.css',
   templateUrl: './user-admin-list-page-component.html',

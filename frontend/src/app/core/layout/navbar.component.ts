@@ -21,6 +21,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
           <a routerLink="/questions" routerLinkActive="active">Banco de preguntas</a>
           <a routerLink="/tags" routerLinkActive="active">Etiquetas</a>
           <a routerLink="/users" routerLinkActive="active">Usuarios</a>
+          <a routerLink="/admin/attempts" routerLinkActive="active">Historial</a>
         }
       </nav>
       @if (userName()) {

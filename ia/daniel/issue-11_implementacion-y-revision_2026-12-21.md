@@ -370,7 +370,7 @@ Los tests específicos comprueban creación, validación, permisos, edición, ve
 
 ## Usuario
 
-arreglalo
+fixealo
 
 ## Asistente
 
@@ -443,7 +443,7 @@ Los enlaces de Historial y Estadísticas conservan sus destinos actuales, cuyas 
 
 ## Usuario
 
-al crear editar... un test no se deberia poder seleccionar si sale en el catologo o no?
+al crear editar... un test no se deberia poder seleccionar si sale en el catologo
 
 ## Asistente
 

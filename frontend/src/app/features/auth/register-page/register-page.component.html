@@ -54,6 +54,7 @@
                 class="form-control with-icon"
                 id="nombre"
                 type="text"
+                placeholder="Tu nombre y apellidos"
                 formControlName="nombre"
                 autocomplete="name"
                 required
@@ -72,6 +73,7 @@
                 class="form-control with-icon"
                 id="email"
                 type="email"
+                placeholder="nombre@ejemplo.com"
                 formControlName="email"
                 autocomplete="email"
                 required
@@ -91,6 +93,7 @@
                 [class.is-valid]="isValidField('password')"
                 id="password"
                 type="password"
+                placeholder="Mínimo 8 caracteres"
                 formControlName="password"
                 autocomplete="new-password"
                 required
@@ -119,6 +122,7 @@
                 class="form-control with-icon"
                 id="confirmPassword"
                 type="password"
+                placeholder="Repite tu contraseña"
                 formControlName="confirmPassword"
                 autocomplete="new-password"
                 required

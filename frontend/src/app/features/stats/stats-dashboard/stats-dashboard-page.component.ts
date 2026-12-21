@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AccuracyDoughnutChartComponent } from '../components/accuracy-doughnut-chart/accuracy-doughnut-chart.component';
 import { ScoreEvolutionLineChartComponent } from '../components/evolution-line-chart/score-evolution-line-chart.component';
+import { TagPerformanceRadarChartComponent } from '../components/tag-radar-chart/tag-performance-radar-chart.component';
 import { ScoreEvolution } from '../models/score-evolution.model';
 import { EvolutionStatsService } from '../services/evolution-stats.service';
 
@@ -16,7 +17,13 @@ import { EvolutionStatsService } from '../services/evolution-stats.service';
 @Component({
   selector: 'app-stats-dashboard-page',
   standalone: true,
-  imports: [DecimalPipe, RouterLink, ScoreEvolutionLineChartComponent, AccuracyDoughnutChartComponent],
+  imports: [
+    DecimalPipe,
+    RouterLink,
+    ScoreEvolutionLineChartComponent,
+    AccuracyDoughnutChartComponent,
+    TagPerformanceRadarChartComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="dashboard">
@@ -51,10 +58,10 @@ import { EvolutionStatsService } from '../services/evolution-stats.service';
           <p class="pending" data-testid="slot-pending">Pendiente de integrar (Javier, #8).</p>
         </section>
 
-        <!-- Espacio 2 · Daniel (#12): sustituir el <p class="pending"> por <app-tag-radar-chart /> -->
+        <!-- Espacio 2 · Daniel (#12): rendimiento por etiqueta, con carga y estados propios. -->
         <section class="slot" id="slot-tags" aria-labelledby="slot-tags-title">
           <h2 id="slot-tags-title">Rendimiento por etiqueta</h2>
-          <p class="pending" data-testid="slot-pending">Pendiente de integrar (Daniel, #12).</p>
+          <app-tag-performance-radar-chart />
         </section>
 
         <!-- Espacio 3 · Miguel Ángel (#16): su componente carga sus propios datos y gestiona sus propios estados -->

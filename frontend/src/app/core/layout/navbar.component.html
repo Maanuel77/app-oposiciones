@@ -20,7 +20,7 @@
         <a routerLink="/tests/new" routerLinkActive="active" (click)="closeMenus()">Nuevo test</a>
         <a routerLink="/questions" routerLinkActive="active" (click)="closeMenus()">Preguntas</a>
         <a routerLink="/tags" routerLinkActive="active" (click)="closeMenus()">Etiquetas</a>
-        <a routerLink="/users" routerLinkActive="active" (click)="closeMenus()">Usuarios</a>
+        <a routerLink="/admin/users" routerLinkActive="active" (click)="closeMenus()">Usuarios</a>
       }
       <a routerLink="/attempts" routerLinkActive="active" (click)="closeMenus()">Mis intentos</a>
       @if (isAdmin()) {
@@ -41,7 +41,10 @@
           <span class="user-name">{{ userName() }}</span><span class="avatar" aria-hidden="true">{{ initials() }}</span>
         </button>
         @if (profileOpen()) {
-          <div class="profile-menu"><button type="button" (click)="logout()">Cerrar sesión</button></div>
+          <div class="profile-menu">
+            <a routerLink="/profile" (click)="closeMenus()">Mi perfil</a>
+            <button type="button" (click)="logout()">Cerrar sesión</button>
+          </div>
         }
       </div>
     }

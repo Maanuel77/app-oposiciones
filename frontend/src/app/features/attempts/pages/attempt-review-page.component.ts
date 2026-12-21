@@ -1,6 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AttemptResultDetail } from '../models/attempt-review.model';
+import { AttemptResultDetail } from '../models/attempt.model';
 import {
   AnswerState, QuestionStatus, answerState, formatDuracion, formatFechaHora, formatNota, formatPuntos,
   hasExplanation, percent, questionStatus,
@@ -34,8 +34,8 @@ const ANSWER_TEXT: Record<AnswerState, { marker: string; tags: string[] }> = {
 })
 export class AttemptReviewPageComponent {
   /**
-   * Intento ya corregido (AttemptResultDetailDto). En la fase 1 lo recibe de las pruebas o de la vista previa
-   * de desarrollo; en la fase 2 lo aportará el GET /api/attempts/{id}.
+   * Intento ya corregido (AttemptResultDetailDto). Es un componente de presentación: lo carga
+   * AttemptDetailPageComponent con GET /api/attempts/{id}; las pruebas le pasan datos simulados.
    */
   readonly result = input.required<AttemptResultDetail>();
 

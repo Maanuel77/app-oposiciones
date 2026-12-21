@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { attemptDetailLink } from '../attempt-routes';
 import { AttemptResultDetail, QuestionExam, SubmitAttemptRequest } from '../models/attempt.model';
 import { AttemptService } from '../services/attempt.service';
 
@@ -12,7 +13,7 @@ import { AttemptService } from '../services/attempt.service';
 @Component({
   selector: 'app-take-exam-page',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   template: `
     @if (loading()) {
       <p class="state" role="status">Cargando examen…</p>
@@ -25,6 +26,7 @@ import { AttemptService } from '../services/attempt.service';
         <h1>Examen entregado</h1>
         <p class="grade">{{ r.notaSobreDiez }} / 10</p>
         <p>{{ r.puntuacionObtenida }} de {{ r.puntuacionMaxima }} puntos · {{ r.tiempoEmpleadoSegundos }} s</p>
+        <p><a class="detail-link" [routerLink]="detailLink(r.id)">Ver corrección detallada</a></p>
       </section>
     } @else {
       <form [formGroup]="form" (ngSubmit)="askConfirmation()" class="exam">
@@ -145,6 +147,11 @@ export class TakeExamPageComponent implements OnInit {
         this.loadError.set(true);
       },
     });
+  }
+
+  /** Enlace a la corrección del intento recién entregado (#18). */
+  detailLink(attemptId: number): (string | number)[] {
+    return attemptDetailLink(attemptId);
   }
 
   radio(index: number): FormControl<number | null> {

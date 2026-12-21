@@ -1,4 +1,4 @@
-import { QuestionResult } from '../models/attempt-review.model';
+import { QuestionResult } from '../models/attempt.model';
 import {
   answerState, formatDuracion, formatFechaHora, formatNota, formatPuntos, hasExplanation, percent, questionStatus,
 } from './attempt-review.helpers';

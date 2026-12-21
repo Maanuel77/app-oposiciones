@@ -1,4 +1,4 @@
-import { AnswerResult, QuestionResult } from '../models/attempt-review.model';
+import { AnswerResult, QuestionResult } from '../models/attempt.model';
 
 /** Estado de una pregunta en la corrección. El backend solo envía `acertada`; «en blanco» se deduce. */
 export type QuestionStatus = 'correct' | 'wrong' | 'blank';

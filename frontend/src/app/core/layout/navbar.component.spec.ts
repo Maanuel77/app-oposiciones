@@ -44,4 +44,20 @@ describe('NavbarComponent', () => {
     expect(links).toContain('Usuarios');
     expect(links).toContain('Nuevo test');
   });
+
+  it('muestra «Historial» (historial global) solo a ADMIN y «Mis intentos» a todos', () => {
+    const user = TestBed.createComponent(NavbarComponent);
+    user.componentRef.setInput('isAdmin', false);
+    user.detectChanges();
+    const userLinks = Array.from(user.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>);
+    expect(userLinks.map((l) => l.textContent?.trim())).not.toContain('Historial');
+    expect(userLinks.find((l) => l.textContent?.trim() === 'Mis intentos')?.getAttribute('href')).toBe('/attempts');
+
+    const admin = TestBed.createComponent(NavbarComponent);
+    admin.componentRef.setInput('isAdmin', true);
+    admin.detectChanges();
+    const adminLinks = Array.from(admin.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>);
+    expect(adminLinks.find((l) => l.textContent?.trim() === 'Historial')?.getAttribute('href')).toBe('/admin/attempts');
+    expect(adminLinks.find((l) => l.textContent?.trim() === 'Mis intentos')?.getAttribute('href')).toBe('/attempts');
+  });
 });

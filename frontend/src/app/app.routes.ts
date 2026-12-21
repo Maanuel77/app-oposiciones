@@ -47,6 +47,21 @@ export const routes: Routes = [
           import('./features/attempts/pages/attempt-detail-page.component').then((m) => m.AttemptDetailPageComponent),
       },
       {
+        // Historial propio paginado (#19). «Mis intentos» del navbar ya apunta aquí. No choca con attempts/:id.
+        path: 'attempts',
+        data: { scope: 'me' },
+        loadComponent: () =>
+          import('./features/attempts/pages/attempt-history-page.component').then((m) => m.AttemptHistoryPageComponent),
+      },
+      {
+        // Historial global (#19), solo ADMIN: la guarda oculta la ruta y GET /api/admin/attempts vuelve a autorizar.
+        path: 'admin/attempts',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'], scope: 'admin' },
+        loadComponent: () =>
+          import('./features/attempts/pages/attempt-history-page.component').then((m) => m.AttemptHistoryPageComponent),
+      },
+      {
         // Mismo enlace que ya usa el botón «Realizar test» del catálogo (#9): /tests/:id/attempt
         path: 'tests/:testId/attempt',
         loadComponent: () =>

@@ -1,10 +1,10 @@
 import { ChangeDetectorRef, Component, DestroyRef, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DecimalPipe } from '@angular/common';
+
 import {
   AbstractControl, FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators,
 } from '@angular/forms';
-import { AnswerDraft, QuestionDraft } from '../../models/question.model';
+import { AnswerDraft, QuestionDraft, EtiquetaPregunta } from '../../models/question.model';
 import { answersValidator } from '../../validators/answers.validator';
 
 type AnswerForm = FormGroup<{
@@ -18,20 +18,20 @@ function nonBlank(control: AbstractControl<string>) {
 
 @Component({
   selector: 'app-question-builder',
-  imports: [ReactiveFormsModule, DecimalPipe],
+  imports: [ReactiveFormsModule],
   templateUrl: './question-builder.component.html',
   styleUrl: './question-builder.component.css',
 })
 export class QuestionBuilderComponent implements OnChanges {
   @Input() question: QuestionDraft | null = null;
-  // Include only the other questions when editing the current one.
-  @Input() otherQuestionPoints: number[] = [];
+  @Input() saving = false;
+  readonly etiquetas: EtiquetaPregunta[] = ['FACIL', 'MEDIO', 'DIFICIL', 'SIMULACRO'];
   @Output() readonly saved = new EventEmitter<QuestionDraft>();
   @Output() readonly cancelled = new EventEmitter<void>();
 
   readonly form = new FormGroup({
     enunciado: new FormControl('', { nonNullable: true, validators: [nonBlank, Validators.maxLength(2000)] }),
-    puntuacion: new FormControl<number | null>(1, [Validators.required, Validators.min(0.1)]),
+    etiqueta: new FormControl<EtiquetaPregunta>('FACIL', { nonNullable: true }),
     explicacion: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(2000)] }),
     respuestas: new FormArray<AnswerForm>([this.createAnswer(), this.createAnswer()], answersValidator),
   });
@@ -50,16 +50,11 @@ export class QuestionBuilderComponent implements OnChanges {
     return this.answers.controls.filter(answer => answer.controls.esCorrecta.value).length;
   }
 
-  get totalPoints(): number {
-    return this.otherQuestionPoints.reduce((total, points) => total + points, 0)
-      + (this.form.controls.puntuacion.value ?? 0);
-  }
-
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes['question']) return;
     const question = this.question;
     this.form.controls.enunciado.reset(question?.enunciado ?? '');
-    this.form.controls.puntuacion.reset(question?.puntuacion ?? 1);
+    this.form.controls.etiqueta.reset(question?.etiqueta ?? 'FACIL');
     this.form.controls.explicacion.reset(question?.explicacion ?? '');
     this.answers.clear();
     const answers = question?.respuestas ?? [{ texto: '', esCorrecta: false }, { texto: '', esCorrecta: false }];
@@ -89,13 +84,13 @@ export class QuestionBuilderComponent implements OnChanges {
   }
 
   save(): void {
+    if (this.saving) return;
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     const value = this.form.getRawValue();
-    if (value.puntuacion === null) return;
     this.saved.emit({
       enunciado: value.enunciado.trim(),
-      puntuacion: value.puntuacion,
+      etiqueta: value.etiqueta,
       explicacion: value.explicacion.trim(),
       respuestas: value.respuestas.map(answer => ({ ...answer, texto: answer.texto.trim() })),
     });

@@ -42,17 +42,18 @@ class RealizacionTestJpaTest {
         test.setUsuario(usuario());
         entityManager.persist(test);
 
-        Pregunta pregunta = new Pregunta("Enunciado de " + nombre, new BigDecimal("2.00"), null, test);
+        Pregunta pregunta = new Pregunta("Enunciado de " + nombre, com.salesianostriana.dam.app_oposiciones.questions.EtiquetaPregunta.FACIL, null, usuario());
         for (int i = 1; i <= totalRespuestas; i++) {
             pregunta.agregarRespuesta(new Respuesta("Opción " + i, i <= correctas));
         }
         entityManager.persist(pregunta);
+        entityManager.persist(new com.salesianostriana.dam.app_oposiciones.tests.TestPregunta(test, pregunta, new BigDecimal("2.00"), 0));
         return test;
     }
 
     private Pregunta primeraPregunta(Test test) {
         return entityManager.createQuery(
-                        "select p from Pregunta p where p.test = :test order by p.id", Pregunta.class)
+                        "select a.pregunta from TestPregunta a where a.test = :test order by a.id", Pregunta.class)
                 .setParameter("test", test)
                 .setMaxResults(1)
                 .getSingleResult();
@@ -68,7 +69,7 @@ class RealizacionTestJpaTest {
         Pregunta pregunta = primeraPregunta(test);
         RealizacionTest realizacion = new RealizacionTest(
                 usuario(), test, 90, new BigDecimal("2.00"), new BigDecimal("2.00"), new BigDecimal("10.00"));
-        RespuestaSeleccionada seleccionada = new RespuestaSeleccionada(pregunta, true, new BigDecimal("2.00"));
+        RespuestaSeleccionada seleccionada = new RespuestaSeleccionada(pregunta, true, new BigDecimal("2.00"), new BigDecimal("2.00"));
         seleccionada.agregarRespuesta(pregunta.getRespuestas().get(0));
         realizacion.agregarRespuestaSeleccionada(seleccionada);
         entityManager.persist(realizacion);
@@ -100,7 +101,7 @@ class RealizacionTestJpaTest {
         // Intento 1: marca las dos correctas (acertada).
         RealizacionTest primero = new RealizacionTest(
                 usuario(), test, 60, new BigDecimal("2.00"), new BigDecimal("2.00"), new BigDecimal("10.00"));
-        RespuestaSeleccionada acierto = new RespuestaSeleccionada(pregunta, true, new BigDecimal("2.00"));
+        RespuestaSeleccionada acierto = new RespuestaSeleccionada(pregunta, true, new BigDecimal("2.00"), new BigDecimal("2.00"));
         pregunta.getRespuestas().stream().filter(Respuesta::isEsCorrecta).forEach(acierto::agregarRespuesta);
         primero.agregarRespuestaSeleccionada(acierto);
         entityManager.persist(primero);
@@ -108,7 +109,7 @@ class RealizacionTestJpaTest {
         // Intento 2 del mismo usuario y test: solo una correcta (conjunto distinto, no acertada).
         RealizacionTest segundo = new RealizacionTest(
                 usuario(), test, 45, new BigDecimal("0.00"), new BigDecimal("2.00"), new BigDecimal("0.00"));
-        RespuestaSeleccionada fallo = new RespuestaSeleccionada(pregunta, false, BigDecimal.ZERO);
+        RespuestaSeleccionada fallo = new RespuestaSeleccionada(pregunta, false, BigDecimal.ZERO, new BigDecimal("2.00"));
         fallo.agregarRespuesta(pregunta.getRespuestas().get(0));
         segundo.agregarRespuestaSeleccionada(fallo);
         entityManager.persist(segundo);
@@ -138,7 +139,7 @@ class RealizacionTestJpaTest {
         Pregunta pregunta = primeraPregunta(test);
         RealizacionTest realizacion = new RealizacionTest(
                 usuario(), test, 30, new BigDecimal("2.00"), new BigDecimal("2.00"), new BigDecimal("10.00"));
-        RespuestaSeleccionada seleccionada = new RespuestaSeleccionada(pregunta, true, new BigDecimal("2.00"));
+        RespuestaSeleccionada seleccionada = new RespuestaSeleccionada(pregunta, true, new BigDecimal("2.00"), new BigDecimal("2.00"));
         seleccionada.agregarRespuesta(pregunta.getRespuestas().get(0));
         realizacion.agregarRespuestaSeleccionada(seleccionada);
         entityManager.persist(realizacion);
@@ -161,7 +162,7 @@ class RealizacionTestJpaTest {
         Pregunta pregunta = primeraPregunta(test);
         RealizacionTest realizacion = new RealizacionTest(
                 usuario(), test, 30, new BigDecimal("2.00"), new BigDecimal("2.00"), new BigDecimal("10.00"));
-        RespuestaSeleccionada seleccionada = new RespuestaSeleccionada(pregunta, true, new BigDecimal("2.00"));
+        RespuestaSeleccionada seleccionada = new RespuestaSeleccionada(pregunta, true, new BigDecimal("2.00"), new BigDecimal("2.00"));
         seleccionada.agregarRespuesta(pregunta.getRespuestas().get(0));
         realizacion.agregarRespuestaSeleccionada(seleccionada);
         entityManager.persist(realizacion);
@@ -183,7 +184,7 @@ class RealizacionTestJpaTest {
         Pregunta pregunta = primeraPregunta(test);
         Respuesta ajena = primeraPregunta(otro).getRespuestas().get(0);
 
-        RespuestaSeleccionada seleccionada = new RespuestaSeleccionada(pregunta, false, BigDecimal.ZERO);
+        RespuestaSeleccionada seleccionada = new RespuestaSeleccionada(pregunta, false, BigDecimal.ZERO, new BigDecimal("2.00"));
         assertThrows(IllegalArgumentException.class, () -> seleccionada.agregarRespuesta(ajena));
         assertTrue(seleccionada.getRespuestas().isEmpty());
     }
@@ -194,8 +195,8 @@ class RealizacionTestJpaTest {
         Pregunta pregunta = primeraPregunta(test);
         RealizacionTest realizacion = new RealizacionTest(
                 usuario(), test, 30, new BigDecimal("0.00"), new BigDecimal("2.00"), new BigDecimal("0.00"));
-        realizacion.agregarRespuestaSeleccionada(new RespuestaSeleccionada(pregunta, false, BigDecimal.ZERO));
-        realizacion.agregarRespuestaSeleccionada(new RespuestaSeleccionada(pregunta, false, BigDecimal.ZERO));
+        realizacion.agregarRespuestaSeleccionada(new RespuestaSeleccionada(pregunta, false, BigDecimal.ZERO, new BigDecimal("2.00")));
+        realizacion.agregarRespuestaSeleccionada(new RespuestaSeleccionada(pregunta, false, BigDecimal.ZERO, new BigDecimal("2.00")));
 
         // Con IDENTITY el INSERT es inmediato: la violación puede saltar ya en persist.
         assertThrows(ConstraintViolationException.class, () -> {

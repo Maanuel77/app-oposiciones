@@ -69,8 +69,8 @@ class AttemptsSeedDevTest {
         assertEquals(43, count("select count(*) from respuesta_seleccionada_respuesta"));
         assertEquals(3, count("select count(*) from users"), "el bloque 4 no añade usuarios");
         assertEquals(1, count("select count(*) from test where nombre = ?", NOMBRE_TEST), "el test del bloque 3 existe");
-        assertEquals(4, count("select count(*) from pregunta"));
-        assertEquals(16, count("select count(*) from respuesta"));
+        assertEquals(4, count("select count(*) from test_pregunta where test_id = (select id from test where nombre = ?)", NOMBRE_TEST));
+        assertEquals(16, count("select count(*) from respuesta r join test_pregunta a on a.pregunta_id = r.pregunta_id where a.test_id = (select id from test where nombre = ?)", NOMBRE_TEST));
     }
 
     @org.junit.jupiter.api.Test
@@ -78,7 +78,7 @@ class AttemptsSeedDevTest {
         for (Map<String, Object> intento : intentos()) {
             Long intentoId = ((Number) intento.get("id")).longValue();
             List<Map<String, Object>> selecciones = jdbc.queryForList(
-                    "select rs.id, rs.pregunta_id, rs.acertada, rs.puntos_obtenidos as puntos, p.puntuacion "
+                    "select rs.id, rs.pregunta_id, rs.acertada, rs.puntos_obtenidos as puntos, rs.puntuacion_maxima as puntuacion "
                             + "from respuesta_seleccionada rs join pregunta p on p.id = rs.pregunta_id "
                             + "where rs.realizacion_id = ? order by rs.id", intentoId);
             assertEquals(4, selecciones.size(), "una selección por pregunta en el intento " + intentoId);
@@ -104,7 +104,7 @@ class AttemptsSeedDevTest {
             }
 
             BigDecimal maxima = jdbc.queryForObject(
-                    "select sum(puntuacion) from pregunta where test_id = (select id from test where nombre = ?)",
+                    "select sum(puntuacion) from test_pregunta where test_id = (select id from test where nombre = ?)",
                     BigDecimal.class, NOMBRE_TEST);
             assertEquals(0, suma.compareTo((BigDecimal) intento.get("obtenida")), "puntuación obtenida del intento " + intentoId);
             assertEquals(0, maxima.compareTo((BigDecimal) intento.get("maxima")), "puntuación máxima del intento " + intentoId);

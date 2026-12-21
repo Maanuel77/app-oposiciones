@@ -35,12 +35,11 @@ describe('QuestionBuilderComponent', () => {
     expect(component.answers.at(0).getRawValue().texto).toBe('A');
   });
 
-  it('updates the badge and total while editing', () => {
-    fixture.componentRef.setInput('otherQuestionPoints', [2, 3]);
-    component.form.controls.puntuacion.setValue(1.5);
+  it('updates the answer type while editing', () => {
+    component.form.controls.etiqueta.setValue('MEDIO');
     component.answers.at(0).controls.esCorrecta.setValue(true);
     fixture.detectChanges();
-    expect(component.totalPoints).toBe(6.5);
+
     expect(fixture.nativeElement.textContent).toContain('Respuesta única');
     component.answers.at(1).controls.esCorrecta.setValue(true);
     fixture.detectChanges();
@@ -53,24 +52,22 @@ describe('QuestionBuilderComponent', () => {
     component.save();
     expect(saved).not.toHaveBeenCalled();
     fixture.componentRef.setInput('question', {
-      enunciado: ' Pregunta ', puntuacion: 2, explicacion: '',
+      enunciado: ' Pregunta ', etiqueta: 'MEDIO', explicacion: '',
       respuestas: [{ texto: ' A ', esCorrecta: true }, { texto: 'B', esCorrecta: false }],
     });
     fixture.detectChanges();
     component.save();
     expect(saved).toHaveBeenCalledWith({
-      enunciado: 'Pregunta', puntuacion: 2, explicacion: '',
+      enunciado: 'Pregunta', etiqueta: 'MEDIO', explicacion: '',
       respuestas: [{ texto: 'A', esCorrecta: true }, { texto: 'B', esCorrecta: false }],
     });
   });
 
-  it('rejects invalid scores and incomplete extra answers', () => {
+  it('rejects incomplete extra answers', () => {
     component.form.controls.enunciado.setValue('Pregunta');
     component.answers.at(0).setValue({ texto: 'A', esCorrecta: true });
     component.answers.at(1).setValue({ texto: 'B', esCorrecta: false });
-    component.form.controls.puntuacion.setValue(0);
-    expect(component.form.invalid).toBe(true);
-    component.form.controls.puntuacion.setValue(1);
+
     component.addAnswer();
     expect(component.form.invalid).toBe(true);
   });

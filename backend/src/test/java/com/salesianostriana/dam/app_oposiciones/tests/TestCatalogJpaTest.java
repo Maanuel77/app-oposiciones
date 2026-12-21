@@ -37,15 +37,15 @@ class TestCatalogJpaTest {
         first.setUsuario(creator);
         first.setEtiquetas(Set.of(law, practice));
         entityManager.persist(first);
-        entityManager.persist(new Pregunta("Pregunta uno", BigDecimal.ONE, null, first));
-        entityManager.persist(new Pregunta("Pregunta dos", BigDecimal.ONE, null, first));
+        QuestionFixtures.asignar(entityManager, first, "Pregunta uno", BigDecimal.ONE);
+        QuestionFixtures.asignar(entityManager, first, "Pregunta dos", BigDecimal.ONE);
 
         com.salesianostriana.dam.app_oposiciones.tests.Test second =
                 new com.salesianostriana.dam.app_oposiciones.tests.Test("Catalogo test dos", "Texto administrativo también", 20);
         second.setUsuario(creator);
         second.setEtiquetas(Set.of(law));
         entityManager.persist(second);
-        entityManager.persist(new Pregunta("Pregunta tres", BigDecimal.ONE, null, second));
+        QuestionFixtures.asignar(entityManager, second, "Pregunta tres", BigDecimal.ONE);
 
         com.salesianostriana.dam.app_oposiciones.tests.Test third =
                 new com.salesianostriana.dam.app_oposiciones.tests.Test("Catalogo ajeno", "No coincide", null);
@@ -86,10 +86,9 @@ class TestCatalogJpaTest {
         var second = new com.salesianostriana.dam.app_oposiciones.tests.Test("Orden JPA B", null, null);
         entityManager.persist(first);
         entityManager.persist(second);
-        var old = new Pregunta("Archivada", BigDecimal.TEN, null, first);
+        var old = QuestionFixtures.asignar(entityManager, first, "Archivada", BigDecimal.TEN);
         old.archivar();
-        entityManager.persist(old);
-        entityManager.persist(new Pregunta("Actual", BigDecimal.ONE, null, first));
+        QuestionFixtures.asignar(entityManager, first, "Actual", BigDecimal.ONE);
         entityManager.flush();
         entityManager.clear();
 

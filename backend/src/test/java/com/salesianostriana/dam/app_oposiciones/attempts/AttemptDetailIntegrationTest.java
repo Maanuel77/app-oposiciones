@@ -65,7 +65,7 @@ class AttemptDetailIntegrationTest {
     }
 
     private List<Long> preguntaIds() {
-        return jdbc.queryForList("select id from pregunta where test_id = ? and archivada = false order by id",
+        return jdbc.queryForList("select p.id from pregunta p join test_pregunta a on a.pregunta_id = p.id where a.test_id = ? and p.archivada = false order by a.orden, a.id",
                 Long.class, testId());
     }
 
@@ -262,7 +262,7 @@ class AttemptDetailIntegrationTest {
         mvc.perform(put("/api/questions/" + preguntas.get(1)).header("Authorization", "Bearer " + admin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"enunciado":"Enunciado EDITADO después del intento","puntuacion":9,
+                                {"enunciado":"Enunciado EDITADO después del intento","etiqueta":"MEDIO",
                                  "explicacion":"Explicación EDITADA",
                                  "respuestas":[{"texto":"Opción nueva A","esCorrecta":false},
                                                {"texto":"Opción nueva B","esCorrecta":true}]}"""))

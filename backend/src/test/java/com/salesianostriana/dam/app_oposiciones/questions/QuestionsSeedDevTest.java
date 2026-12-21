@@ -57,15 +57,14 @@ class QuestionsSeedDevTest {
         assertEquals(1, count("select count(*) from test where nombre = ?", NOMBRE_TEST));
         Long testId = testId();
 
-        assertEquals(4, count("select count(*) from pregunta where test_id = ?", testId));
-        assertEquals(4, count("select count(*) from pregunta"), "no debe haber preguntas fuera del test de ejemplo");
-        assertEquals(16, count("select count(*) from respuesta"));
+        assertEquals(4, count("select count(*) from test_pregunta where test_id = ?", testId));
+        assertEquals(16, count("select count(*) from respuesta r join test_pregunta a on a.pregunta_id = r.pregunta_id where a.test_id = ?", testId));
 
         List<Map<String, Object>> filas = jdbc.queryForList(
-                "select p.puntuacion, "
+                "select a.puntuacion as puntuacion, "
                         + "(select count(*) from respuesta r where r.pregunta_id = p.id) as total, "
                         + "(select count(*) from respuesta r where r.pregunta_id = p.id and r.es_correcta) as correctas "
-                        + "from pregunta p where p.test_id = ? order by p.id", testId);
+                        + "from pregunta p join test_pregunta a on a.pregunta_id = p.id where a.test_id = ? order by a.orden", testId);
         assertTrue(filas.stream().allMatch(f -> ((Number) f.get("total")).intValue() == 4));
         assertEquals(3, filas.stream().filter(f -> ((Number) f.get("correctas")).intValue() == 1).count(),
                 "tres preguntas de respuesta única");
@@ -116,16 +115,18 @@ class QuestionsSeedDevTest {
             PersistenceUnitUtil util = em.getEntityManagerFactory().getPersistenceUnitUtil();
 
             Test test = em.find(Test.class, testId);
-            assertFalse(util.isLoaded(test, "preguntas"));
+
             assertFalse(util.isLoaded(test, "usuario"));
-            assertEquals(4, test.getPreguntas().size());
+            var enlaces = em.createQuery("select a from TestPregunta a where a.test.id = :id",
+                    com.salesianostriana.dam.app_oposiciones.tests.TestPregunta.class).setParameter("id", testId).getResultList();
+            assertEquals(4, enlaces.size());
             assertEquals("admin@opos.es", test.getUsuario().getEmail());
 
-            Pregunta multi = test.getPreguntas().stream()
+            Pregunta multi = enlaces.stream().map(a -> a.getPregunta())
                     .filter(p -> p.getRespuestas().stream().filter(Respuesta::isEsCorrecta).count() == 3)
                     .findFirst().orElseThrow();
             assertEquals(4, multi.getRespuestas().size());
-            assertEquals(testId, multi.getTest().getId());
+            assertEquals(test.getUsuario().getId(), multi.getPropietario().getId());
         });
     }
 }

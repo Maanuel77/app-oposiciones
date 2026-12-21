@@ -1,6 +1,6 @@
 package com.salesianostriana.dam.app_oposiciones.questions;
 
-import com.salesianostriana.dam.app_oposiciones.tests.Test;
+import com.salesianostriana.dam.app_oposiciones.users.Usuario;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,7 +14,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
-import java.math.BigDecimal;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,8 +29,9 @@ public class Pregunta {
     @Column(nullable = false, length = 2000)
     private String enunciado;
 
-    @Column(nullable = false, precision = 6, scale = 2)
-    private BigDecimal puntuacion;
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private EtiquetaPregunta etiqueta;
 
     @Column(length = 2000)
     private String explicacion;
@@ -40,8 +41,8 @@ public class Pregunta {
     private boolean archivada;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "test_id", nullable = false)
-    private Test test;
+    @JoinColumn(name = "propietario_id", nullable = false)
+    private Usuario propietario;
 
     @OneToMany(
             mappedBy = "pregunta",
@@ -56,12 +57,15 @@ public class Pregunta {
         // Requerido por JPA.
     }
 
-    public Pregunta(String enunciado, BigDecimal puntuacion, String explicacion, Test test) {
+    public Pregunta(String enunciado, EtiquetaPregunta etiqueta, String explicacion, Usuario propietario) {
         this.enunciado = enunciado;
-        this.puntuacion = puntuacion;
+        this.etiqueta = etiqueta;
         this.explicacion = explicacion;
-        this.test = test;
+        this.propietario = propietario;
     }
+
+    public EtiquetaPregunta getEtiqueta() { return etiqueta; }
+    public Usuario getPropietario() { return propietario; }
 
     public void agregarRespuesta(Respuesta respuesta) {
         if (respuesta == null) {
@@ -102,28 +106,12 @@ public class Pregunta {
         this.enunciado = enunciado;
     }
 
-    public BigDecimal getPuntuacion() {
-        return puntuacion;
-    }
-
-    public void setPuntuacion(BigDecimal puntuacion) {
-        this.puntuacion = puntuacion;
-    }
-
     public String getExplicacion() {
         return explicacion;
     }
 
     public void setExplicacion(String explicacion) {
         this.explicacion = explicacion;
-    }
-
-    public Test getTest() {
-        return test;
-    }
-
-    public void setTest(Test test) {
-        this.test = test;
     }
 
     public List<Respuesta> getRespuestas() {

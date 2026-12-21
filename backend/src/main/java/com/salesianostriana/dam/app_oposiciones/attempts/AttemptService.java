@@ -47,18 +47,18 @@ public class AttemptService {
 
     private final UsuarioRepository usuarios;
     private final TestRepository tests;
-    private final PreguntaRepository preguntas;
+    private final com.salesianostriana.dam.app_oposiciones.tests.TestPreguntaRepository enlaces;
     private final RealizacionTestRepository realizaciones;
     private final TestVersionRepository versiones;
 
     public AttemptService(UsuarioRepository usuarios,
                           TestRepository tests,
-                          PreguntaRepository preguntas,
+                          com.salesianostriana.dam.app_oposiciones.tests.TestPreguntaRepository enlaces,
                           RealizacionTestRepository realizaciones,
                           TestVersionRepository versiones) {
         this.usuarios = usuarios;
         this.tests = tests;
-        this.preguntas = preguntas;
+        this.enlaces = enlaces;
         this.realizaciones = realizaciones;
         this.versiones = versiones;
     }
@@ -72,7 +72,11 @@ public class AttemptService {
 
         // Una sola consulta: preguntas vigentes del test con sus opciones (@EntityGraph del repositorio de #13).
         // Mismas preguntas que sirve GET .../questions/exam: se corrige solo lo que el alumno pudo ver.
-        List<Pregunta> delTest = preguntas.findByTestIdAndArchivadaFalseOrderById(testId);
+        var asignaciones = enlaces.findByTestIdOrderByOrdenAscIdAsc(testId).stream()
+                .filter(a -> !a.getPregunta().isArchivada()).toList();
+        List<Pregunta> delTest = asignaciones.stream().map(a -> a.getPregunta()).toList();
+        Map<Long, java.math.BigDecimal> puntos = asignaciones.stream().collect(
+                Collectors.toMap(a -> a.getPregunta().getId(), a -> a.getPuntuacion()));
 
         Map<Long, Set<Long>> opcionesPorPregunta = new LinkedHashMap<>();
         for (Pregunta p : delTest) {
@@ -84,7 +88,7 @@ public class AttemptService {
                 SeleccionesValidator.validar(testId, opcionesPorPregunta, request.selecciones());
 
         List<PreguntaACorregir> aCorregir = delTest.stream()
-                .map(p -> new PreguntaACorregir(p.getId(), p.getPuntuacion(),
+                .map(p -> new PreguntaACorregir(p.getId(), puntos.get(p.getId()),
                         p.getRespuestas().stream().filter(Respuesta::isEsCorrecta)
                                 .map(Respuesta::getId).collect(Collectors.toSet())))
                 .toList();
@@ -102,13 +106,13 @@ public class AttemptService {
             CorreccionPregunta c = porPregunta.get(p.getId());
             Set<Long> ids = marcadas.getOrDefault(p.getId(), Set.of());
             // Una fila por pregunta, también las sin contestar (selección vacía), para poder revisarlas (#18)
-            RespuestaSeleccionada seleccion = new RespuestaSeleccionada(p, c.acertada(), c.puntosObtenidos());
+            RespuestaSeleccionada seleccion = new RespuestaSeleccionada(p, c.acertada(), c.puntosObtenidos(), puntos.get(p.getId()));
             p.getRespuestas().stream().filter(r -> ids.contains(r.getId())).forEach(seleccion::agregarRespuesta);
             intento.agregarRespuestaSeleccionada(seleccion);
         }
         realizaciones.save(intento);
 
-        return toDto(intento, delTest, porPregunta, marcadas);
+        return toDto(intento, delTest, porPregunta, marcadas, puntos);
     }
 
     /**
@@ -138,7 +142,7 @@ public class AttemptService {
             List<AnswerResultDto> respuestas = p.getRespuestas().stream()
                     .map(r -> new AnswerResultDto(r.getId(), r.getTexto(), r.isEsCorrecta(), marcadas.contains(r.getId())))
                     .toList();
-            return new QuestionResultDto(p.getId(), p.getEnunciado(), p.getExplicacion(), p.getPuntuacion(),
+            return new QuestionResultDto(p.getId(), p.getEnunciado(), p.getExplicacion(), seleccion.getPuntuacionMaxima(),
                     seleccion.isAcertada(), seleccion.getPuntosObtenidos(), respuestas);
         }).toList();
 
@@ -157,14 +161,14 @@ public class AttemptService {
     private AttemptResultDetailDto toDto(RealizacionTest intento,
                                          List<Pregunta> delTest,
                                          Map<Long, CorreccionPregunta> porPregunta,
-                                         Map<Long, Set<Long>> marcadas) {
+                                         Map<Long, Set<Long>> marcadas, Map<Long, java.math.BigDecimal> puntos) {
         List<QuestionResultDto> preguntasDto = delTest.stream().map(p -> {
             CorreccionPregunta c = porPregunta.get(p.getId());
             Set<Long> ids = marcadas.getOrDefault(p.getId(), Set.of());
             List<AnswerResultDto> respuestas = p.getRespuestas().stream()
                     .map(r -> new AnswerResultDto(r.getId(), r.getTexto(), r.isEsCorrecta(), ids.contains(r.getId())))
                     .toList();
-            return new QuestionResultDto(p.getId(), p.getEnunciado(), p.getExplicacion(), p.getPuntuacion(),
+            return new QuestionResultDto(p.getId(), p.getEnunciado(), p.getExplicacion(), puntos.get(p.getId()),
                     c.acertada(), c.puntosObtenidos(), respuestas);
         }).toList();
 

@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import com.salesianostriana.dam.app_oposiciones.questions.Pregunta;
+import java.math.BigDecimal;
 import com.salesianostriana.dam.app_oposiciones.tags.entity.Etiqueta;
 import com.salesianostriana.dam.app_oposiciones.users.Usuario;
 import jakarta.persistence.Column;
@@ -60,8 +60,11 @@ public class Test {
             inverseJoinColumns = @JoinColumn(name = "etiqueta_id"))
     private Set<Etiqueta> etiquetas = new LinkedHashSet<>();
 
+    @Column(name = "calificacion_maxima", nullable = false, precision = 10, scale = 2, columnDefinition = "numeric(10,2) default 0")
+    private BigDecimal calificacionMaxima = BigDecimal.ZERO;
+
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "test", cascade = CascadeType.REMOVE)
-    private Set<Pregunta> preguntas = new LinkedHashSet<>();
+    private Set<TestPregunta> preguntas = new LinkedHashSet<>();
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "test", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<TestVersion> versiones = new LinkedHashSet<>();
@@ -143,11 +146,6 @@ public class Test {
         this.etiquetas = etiquetas == null ? new LinkedHashSet<>() : new LinkedHashSet<>(etiquetas);
     }
 
-    public Set<Pregunta> getPreguntas() {
-        return preguntas;
-    }
-
-    public void setPreguntas(Set<Pregunta> preguntas) {
-        this.preguntas = preguntas == null ? new LinkedHashSet<>() : new LinkedHashSet<>(preguntas);
-    }
+    public BigDecimal getCalificacionMaxima() { return calificacionMaxima; }
+    public void setCalificacionMaxima(BigDecimal valor) { this.calificacionMaxima = valor; }
 }

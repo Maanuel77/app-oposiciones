@@ -7,7 +7,7 @@ import { forkJoin, Subscription } from 'rxjs';
 import { ProblemDetail } from '../../../core/models/problem-detail.model';
 import { TestSummary } from '../../tests/test-catalog.model';
 import { TestCatalogService } from '../../tests/test-catalog.service';
-import { AdminQuestion } from '../models/question-bank.model';
+import { TestQuestion } from '../models/question-bank.model';
 import { QuestionBankService } from '../services/question-bank.service';
 
 @Component({
@@ -19,26 +19,26 @@ import { QuestionBankService } from '../services/question-bank.service';
       <p *ngIf="error()" role="alert">{{ error() }}</p>
       <ng-container *ngIf="test() as current">
         <header><div>
-          <a class="back" routerLink="/questions" [queryParams]="{ testId: current.id }">‹ Preguntas del test</a>
+          <a class="back" [routerLink]="['/tests', current.id, 'edit']">‹ Preguntas del test</a>
           <h1>Vista previa del test</h1>
           <p>{{ current.nombre }} · {{ questions().length }} preguntas · {{ totalPoints() | number:'1.0-2' }} puntos
             <ng-container *ngIf="current.tiempoLimiteMinutos"> · {{ current.tiempoLimiteMinutos }} min</ng-container>
           </p></div>
-          <a class="edit-link" routerLink="/questions" [queryParams]="{ testId: current.id }">✎ Editar preguntas</a>
+          <a class="edit-link" [routerLink]="['/tests', current.id, 'edit']">✎ Editar preguntas</a>
         </header>
         <div class="notice"><span aria-hidden="true">ⓘ</span><div><strong>Vista de administrador: las soluciones están visibles</strong>
           <p>El opositor no ve las respuestas correctas hasta entregar el test.</p></div></div>
         <p *ngIf="!questions().length">Este test no tiene preguntas.</p>
         <article *ngFor="let q of questions(); let i = index">
-          <div class="meta"><div>Pregunta {{ i + 1 }} <span class="badge" [class.multiple]="q.multirrespuesta">
-            {{ q.multirrespuesta ? '□ Multirrespuesta' : '○ Respuesta única' }}</span></div>
+          <div class="meta"><div>Pregunta {{ i + 1 }} <span class="badge" [class.multiple]="q.pregunta.multirrespuesta">
+            {{ q.pregunta.multirrespuesta ? '□ Multirrespuesta' : '○ Respuesta única' }}</span></div>
             <strong>{{ q.puntuacion | number:'1.0-2' }} pts</strong></div>
-          <h2>{{ q.enunciado }}</h2>
-          <ul><li *ngFor="let answer of q.respuestas" [class.correct]="answer.esCorrecta">
-            <i class="marker" [class.square]="q.multirrespuesta" [class.checked]="answer.esCorrecta" aria-hidden="true"></i>
+          <h2>{{ q.pregunta.enunciado }}</h2>
+          <ul><li *ngFor="let answer of q.pregunta.respuestas" [class.correct]="answer.esCorrecta">
+            <i class="marker" [class.square]="q.pregunta.multirrespuesta" [class.checked]="answer.esCorrecta" aria-hidden="true"></i>
             {{ answer.texto }} <span *ngIf="answer.esCorrecta">✓ Correcta</span>
           </li></ul>
-          <p *ngIf="q.explicacion" class="explanation">{{ q.explicacion }}</p>
+          <p *ngIf="q.pregunta.explicacion" class="explanation">{{ q.pregunta.explicacion }}</p>
         </article>
       </ng-container>
     </section>
@@ -52,7 +52,7 @@ export class TestAdminPreviewComponent {
   private readonly destroy = inject(DestroyRef);
   private request?: Subscription;
   readonly test = signal<TestSummary | null>(null);
-  readonly questions = signal<AdminQuestion[]>([]);
+  readonly questions = signal<TestQuestion[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 

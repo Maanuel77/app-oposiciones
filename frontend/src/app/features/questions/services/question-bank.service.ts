@@ -2,36 +2,34 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { QuestionDraft } from '../models/question.model';
-import { AdminQuestion, QuestionBankPage, QuestionType } from '../models/question-bank.model';
+import { EtiquetaPregunta, QuestionDraft } from '../models/question.model';
+import { AdminQuestion, QuestionBankPage, TestQuestion } from '../models/question-bank.model';
 
 @Injectable({ providedIn: 'root' })
 export class QuestionBankService {
   private readonly http = inject(HttpClient);
   private readonly api = environment.apiUrl;
-
-  bank(text: string, testId: number | null, type: QuestionType | '', page: number,
+  bank(text: string, etiqueta: EtiquetaPregunta | '', sinAsignar: boolean, page: number,
       size = environment.defaultPageSize): Observable<QuestionBankPage> {
-    let params = new HttpParams().set('page', page).set('size', size);
+    let params = new HttpParams().set('page', page).set('size', size).set('sinAsignar', sinAsignar);
     if (text.trim()) params = params.set('texto', text.trim());
-    if (testId !== null) params = params.set('testId', testId);
-    if (type) params = params.set('tipo', type);
-    return this.http.get<QuestionBankPage>(this.api + '/questions', { params });
+    if (etiqueta) params = params.set('etiqueta', etiqueta);
+    return this.http.get<QuestionBankPage>(this.api + '/preguntas', { params });
   }
-
-  preview(testId: number): Observable<AdminQuestion[]> {
-    return this.http.get<AdminQuestion[]>(this.api + '/tests/' + testId + '/questions/admin');
+  get(id: number) { return this.http.get<AdminQuestion>(this.api + '/preguntas/' + id); }
+  create(draft: QuestionDraft) { return this.http.post<AdminQuestion>(this.api + '/preguntas', draft); }
+  update(id: number, draft: QuestionDraft) { return this.http.put<AdminQuestion>(this.api + '/preguntas/' + id, draft); }
+  remove(id: number) { return this.http.delete<void>(this.api + '/preguntas/' + id); }
+  preview(testId: number) {
+    return this.http.get<TestQuestion[]>(this.api + '/tests/' + testId + '/preguntas');
   }
-
-  update(id: number, draft: QuestionDraft): Observable<AdminQuestion> {
-    return this.http.put<AdminQuestion>(this.api + '/questions/' + id, draft);
+  assign(testId: number, preguntaId: number, puntuacion: number, orden?: number) {
+    return this.http.post<TestQuestion[]>(this.api + '/tests/' + testId + '/preguntas', { preguntaId, puntuacion, orden });
   }
-
-  create(testId: number, draft: QuestionDraft): Observable<AdminQuestion> {
-    return this.http.post<AdminQuestion>(this.api + '/tests/' + testId + '/questions', draft);
+  editAssignment(testId: number, preguntaId: number, puntuacion: number, orden: number) {
+    return this.http.put<TestQuestion>(this.api + '/tests/' + testId + '/preguntas/' + preguntaId, { puntuacion, orden });
   }
-
-  remove(id: number): Observable<void> {
-    return this.http.delete<void>(this.api + '/questions/' + id);
+  removeAssignment(testId: number, preguntaId: number) {
+    return this.http.delete<void>(this.api + '/tests/' + testId + '/preguntas/' + preguntaId);
   }
 }

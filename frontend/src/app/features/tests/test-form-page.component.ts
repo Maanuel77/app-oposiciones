@@ -10,11 +10,12 @@ import { AuthService } from '../auth/auth.service';
 import { ProblemDetail } from '../../core/models/problem-detail.model';
 import { SaveTestRequestDto, TestManagementInfo, TestSummary } from './test-catalog.model';
 import { TestCatalogService } from './test-catalog.service';
+import { TestQuestionsComponent } from '../questions/components/test-questions/test-questions.component';
 
 @Component({
   selector: 'app-test-form-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TestQuestionsComponent],
   template: `
     <main class="test-form-page">
       <a routerLink="/tests" class="back-link">‹ Catálogo</a>
@@ -112,6 +113,7 @@ import { TestCatalogService } from './test-catalog.service';
         </ng-container>
       </aside>
       </div>
+      <app-test-questions *ngIf="testId && !loading() && !loadError()" [testId]="testId" />
       <div class="form-overlay" *ngIf="previewOpen()" (click)="previewOpen.set(false)">
         <section class="form-dialog" role="dialog" aria-modal="true" aria-label="Vista previa" (click)="$event.stopPropagation()">
           <h2>Vista previa</h2><h3>{{ form.controls.nombre.value || 'Test sin nombre' }}</h3>
@@ -124,7 +126,7 @@ import { TestCatalogService } from './test-catalog.service';
       <div class="form-overlay" *ngIf="deleteOpen()" (click)="deleteOpen.set(false)">
         <section class="form-dialog" role="alertdialog" aria-modal="true" aria-label="Confirmar borrado" (click)="$event.stopPropagation()">
           <h2>¿Borrar «{{ loadedTest()?.nombre }}»?</h2>
-          <p>Se borrará el test y sus preguntas si no tiene intentos. Esta acción no se puede deshacer.</p>
+          <p>Se borrará el test si no tiene intentos. Sus preguntas seguirán en el banco.</p>
           <div class="dialog-actions">
             <button type="button" class="side-button" (click)="deleteOpen.set(false)">Cancelar</button>
             <button type="button" class="delete-confirm" [disabled]="saving()" (click)="deleteTest()">Sí, borrar test</button>
@@ -310,7 +312,9 @@ export class TestFormPageComponent {
       ? this.catalog.create(request)
       : this.catalog.update(this.testId, request);
     operation.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => this.router.navigate(['/tests'], { queryParams: { gestion: 1 } }),
+      next: test => this.testId === null
+        ? this.router.navigate(['/tests', test.id, 'edit'])
+        : this.router.navigate(['/tests'], { queryParams: { gestion: 1 } }),
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
         const problem = error.error as ProblemDetail & { errors?: Record<string, string> };

@@ -137,7 +137,7 @@ import { TestQuestionsComponent } from '../questions/components/test-questions/t
   `,
   styles: `
     :host { display:block; color:#153d32; }
-    .test-form-page { max-width:58rem; margin:0 auto; }
+    .test-form-page { width:100%; max-width:90rem; margin:0 auto; }
     .back-link { color:#006142; text-decoration:none; font-weight:650; }
     .form-heading { margin:1rem 0 1.2rem; padding:1.35rem; border-radius:.9rem; background:#e5eee9; }
     h1 { margin:0; font-size:1.65rem; font-weight:740; }

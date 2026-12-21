@@ -35,11 +35,12 @@
             <button type="button" class="secondary" [disabled]="busy()" (click)="save(item)">Guardar</button>
             <div class="order-actions">
               <button type="button" class="icon" [disabled]="busy() || i === 0" (click)="move(i, -1)"
-                [attr.aria-label]="'Subir pregunta ' + (i + 1)" title="Subir">↑</button>
+                [attr.aria-label]="'Subir pregunta ' + (i + 1)" title="Subir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg></button>
               <button type="button" class="icon" [disabled]="busy() || i === assigned().length - 1" (click)="move(i, 1)"
-                [attr.aria-label]="'Bajar pregunta ' + (i + 1)" title="Bajar">↓</button>
+                [attr.aria-label]="'Bajar pregunta ' + (i + 1)" title="Bajar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
             </div>
-            <button type="button" class="remove" [disabled]="busy()" (click)="remove(item)">Quitar</button>
+            <button type="button" class="remove" [disabled]="busy()" (click)="remove(item)"
+              [attr.aria-label]="'Quitar pregunta ' + (i + 1)" title="Quitar pregunta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7" /></svg></button>
           </div>
         </li>
       </ol>

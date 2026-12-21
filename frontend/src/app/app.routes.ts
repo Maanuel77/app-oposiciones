@@ -8,7 +8,6 @@ import { TestCatalogPageComponent } from './features/tests/test-catalog-page.com
 import { ProfilePasswordComponent } from './features/users/profile-password/profile-password.component';
 import { UserAdminListPageComponent } from './features/users/user-admin-list-page-component/user-admin-list-page-component';
 import { TestFormPageComponent } from './features/tests/test-form-page.component';
-import { roleGuard } from './core/auth/role.guard';
 import { TagManagementPageComponent } from './features/tags/tag-management-page.component';
 import { ATTEMPT_DETAIL_PATH } from './features/attempts/attempt-routes';
 

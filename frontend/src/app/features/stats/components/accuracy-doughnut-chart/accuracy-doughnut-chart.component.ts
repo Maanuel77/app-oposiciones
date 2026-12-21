@@ -42,7 +42,7 @@ export class AccuracyDoughnutChartComponent implements OnInit {
           labels: ['Aciertos', 'Fallos', 'En blanco'],
           datasets: [{
             data: [stats.aciertos, stats.fallos, stats.blancos],
-            backgroundColor: ['#005b43', '#ad5132', '#81918b'],
+            backgroundColor: ['#16a36a', '#ef6248', '#e9b949'],
             borderWidth: 0,
           }],
         });

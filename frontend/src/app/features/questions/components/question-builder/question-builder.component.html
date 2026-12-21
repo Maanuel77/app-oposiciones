@@ -1,12 +1,16 @@
 <form [formGroup]="form" (ngSubmit)="save()" class="question-builder" novalidate>
   <header class="builder-header">
-    <h2>Editor de preguntas</h2>
+    <div>
+      <p class="eyebrow">Banco de preguntas</p>
+      <h2>Editor de preguntas</h2>
+      <p class="hint">Redacta el enunciado y marca las opciones correctas.</p>
+    </div>
 
   </header>
 
   <div class="field">
     <label for="enunciado">Enunciado</label>
-    <textarea id="enunciado" class="form-control" formControlName="enunciado" rows="3"></textarea>
+    <textarea id="enunciado" class="form-control" formControlName="enunciado" rows="3" placeholder="Escribe el enunciado de la pregunta"></textarea>
     @if (form.controls.enunciado.touched && form.controls.enunciado.invalid) {
       <p class="error">Escribe un enunciado de hasta 2000 caracteres.</p>
     }
@@ -29,11 +33,11 @@
       <div class="answer-row" [formGroupName]="i">
         <label class="correct">
           <input type="checkbox" class="form-check-input" formControlName="esCorrecta">
-          Correcta {{ i + 1 }}
+          Correcta <span class="visually-hidden">la opción {{ i + 1 }}</span>
         </label>
         <div class="answer-text">
           <label class="visually-hidden" [for]="'answer-' + i">Texto de opción {{ i + 1 }}</label>
-          <input class="form-control" [id]="'answer-' + i" formControlName="texto" placeholder="Escribe el texto de la opción">
+          <input class="form-control" [id]="'answer-' + i" formControlName="texto" [placeholder]="'Opción ' + (i + 1)">
           @if (answer.controls.texto.touched && answer.controls.texto.invalid) {
             <p class="error">Escribe una opción de hasta 1000 caracteres.</p>
           }
@@ -43,7 +47,9 @@
         <button type="button" class="btn btn-outline-secondary" [disabled]="i === answers.length - 1"
           (click)="moveAnswer(i, i + 1)" [attr.aria-label]="'Bajar opción ' + (i + 1)">↓</button>
         <button type="button" class="btn btn-outline-danger" (click)="removeAnswer(i)"
-          [attr.aria-label]="'Eliminar opción ' + (i + 1)">Eliminar</button>
+          [attr.aria-label]="'Eliminar opción ' + (i + 1)" title="Eliminar opción">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 10v7m4-7v7" /></svg>
+        </button>
       </div>
     }
     <button type="button" class="btn btn-outline-success" (click)="addAnswer()">Añadir opción</button>

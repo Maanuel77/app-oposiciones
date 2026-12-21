@@ -1,11 +1,21 @@
-.accuracy-card { background: white; border-radius: 1rem; padding: 1.5rem; color: #123b32; }
-h2 { font-size: 1.25rem; margin-bottom: 1rem; }
-.chart-wrap { position: relative; height: 15rem; }
-.legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
-.legend li { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
-.dot { width: .75rem; height: .75rem; border-radius: 50%; display: inline-block; }
-.correct { background: #005b43; }
-.incorrect { background: #ad5132; }
-.blank { background: #81918b; }
-.comparison { border-top: 1px solid #dce5e0; padding-top: .75rem; }
-.comparison p { margin-bottom: .35rem; }
+:host { display: block; min-width: 0; }
+.accuracy-card { background: white; border: 1px solid #d5e3d9; border-radius: 1rem; padding: clamp(1rem, 3vw, 1.5rem); color: #173d34; }
+header { border-bottom: 1px solid #e1ebe4; padding-bottom: .85rem; }
+.eyebrow { margin: 0 0 .2rem; color: #327353; font-size: .73rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+h2 { font-size: 1.25rem; font-weight: 700; margin: 0; }
+h3 { font-size: .95rem; font-weight: 700; margin: 0 0 .65rem; }
+.chart-wrap { position: relative; height: 15rem; margin: 1rem auto; max-width: 23rem; }
+.chart-total { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.chart-total strong { font-size: 1.6rem; line-height: 1.2; }
+.chart-total span { color: #53695d; font-size: .75rem; }
+.legend { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+.legend li { display: flex; align-items: center; gap: .5rem; padding: .5rem .65rem; background: #f3f7f3; border-radius: .5rem; font-size: .88rem; }
+.legend strong { margin-left: auto; }
+.dot { width: .75rem; height: .75rem; border-radius: 50%; display: inline-block; flex: none; }
+.correct { background: #16a36a; }
+.incorrect { background: #ef6248; }
+.blank { background: #e9b949; }
+.comparison { border-top: 1px solid #dce5e0; padding-top: .9rem; margin-top: 1rem; }
+.comparison p { display: grid; grid-template-columns: minmax(0, 1fr) max-content minmax(4rem, max-content); align-items: baseline; gap: .5rem; margin: .35rem 0; font-size: .85rem; }
+.comparison strong, .comparison small { text-align: right; font-variant-numeric: tabular-nums; }
+.comparison small { color: #53695d; }

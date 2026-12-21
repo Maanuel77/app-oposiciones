@@ -1,7 +1,7 @@
 .question-builder {
   display: grid;
   gap: 1.15rem;
-  max-width: 62rem;
+  width: 100%;
   padding: clamp(1rem, 3vw, 2rem);
   border: 1px solid #d5e1dc;
   border-radius: 1rem;
@@ -38,4 +38,19 @@ legend { font-size: 1.15rem; font-weight: 600; }
 footer { justify-content: flex-end; border-top: 1px solid #e1ebe4; padding-top: .85rem; }
 @media (max-width: 36rem) {
   .answer-text { flex-basis: 100%; }
+}
+
+.eyebrow { color: #327353; font-size: .73rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 .25rem; }
+.hint { color: #53695d; margin: .25rem 0 0; font-size: .9rem; }
+.field > label, legend { font-weight: 650; }
+.answer-row { padding: .8rem; gap: .75rem; background: #f8faf8; }
+.answer-row .correct { min-width: 5.5rem; }
+.form-check-input { margin: 0; accent-color: #006142; }
+.form-control:focus, .form-select:focus { border-color: #479477; box-shadow: 0 0 0 .2rem #47947725; }
+.requirements { padding: .65rem .8rem; border-radius: .5rem; background: #faf4df; font-size: .85rem; }
+.answer-row .btn-outline-danger { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; }
+.btn-outline-danger svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 36rem) {
+  .answer-row .answer-text { flex-basis: 100%; }
+  footer .btn { flex: 1 1 auto; }
 }

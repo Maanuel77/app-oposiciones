@@ -15,28 +15,37 @@ import { QuestionBankService } from '../services/question-bank.service';
   imports: [CommonModule, ReactiveFormsModule, QuestionBuilderComponent],
   template: `
     <section class="bank">
-      <header><h1>Banco de preguntas</h1>
-        <button *ngIf="!editor()" type="button" (click)="newQuestion()">Nueva pregunta</button>
+      <header *ngIf="!editor()" class="bank-heading"><div><p class="eyebrow">Gestión de preguntas</p><h1>Banco de preguntas</h1>
+        <p>Consulta, filtra y edita las preguntas disponibles.</p></div>
+        <button class="primary" type="button" (click)="newQuestion()">Nueva pregunta</button>
       </header>
-      <p *ngIf="error()" role="alert">{{ error() }}</p>
+      <p *ngIf="error() && deleting() === null" class="error" role="alert">{{ error() }}</p>
       <ng-container *ngIf="!editor(); else editView">
         <div class="filters">
-          <label>Buscar <input type="search" [formControl]="search"></label>
-          <label>Etiqueta <select [formControl]="tag"><option value="">Todas</option>
+          <label class="filter-field">Buscar <input type="search" placeholder="Buscar por enunciado" [formControl]="search"></label>
+          <label class="filter-field">Etiqueta <select [formControl]="tag"><option value="">Todas</option>
             <option *ngFor="let value of tags" [value]="value">{{ value }}</option></select></label>
-          <label><input type="checkbox" [formControl]="unassigned"> Sin asignar</label>
+          <label class="check-filter"><input type="checkbox" [formControl]="unassigned"> Sin asignar</label>
         </div>
         <p *ngIf="loading()" role="status">Cargando preguntas…</p>
         <ng-container *ngIf="page() as result">
-          <p *ngIf="!result.content.length && !loading()">No hay preguntas.</p>
+          <p *ngIf="!result.content.length && !loading()" class="empty">No hay preguntas para estos filtros.</p>
+          <div class="table-wrap" *ngIf="result.content.length">
           <table *ngIf="result.content.length">
             <thead><tr><th>Enunciado</th><th>Etiqueta</th><th>Acciones</th></tr></thead>
             <tbody><tr *ngFor="let q of result.content">
-              <td>{{ q.enunciado }}</td><td>{{ q.etiqueta }}</td>
-              <td><button type="button" (click)="edit(q.id)">Editar</button>
-                <button type="button" (click)="deleting.set(q.id)">Borrar</button></td>
+              <td>{{ q.enunciado }}</td><td><span class="badge">{{ q.etiqueta }}</span></td>
+              <td class="actions">
+                <button class="icon-action" type="button" aria-label="Editar pregunta" title="Editar pregunta" (click)="edit(q.id)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1 12-12a2.1 2.1 0 0 0-3-3l-12 12L4 20Z" /></svg>
+                </button>
+                <button class="icon-action danger" type="button" aria-label="Eliminar pregunta" title="Eliminar pregunta" (click)="error.set(null); deleting.set(q.id)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 10v7m4-7v7" /></svg>
+                </button>
+              </td>
             </tr></tbody>
           </table>
+          </div>
           <nav *ngIf="result.page.totalPages" aria-label="Paginación">
             <button type="button" [disabled]="result.page.number === 0" (click)="load(result.page.number - 1)">Anterior</button>
             <span>Página {{ result.page.number + 1 }} de {{ result.page.totalPages }}</span>
@@ -44,11 +53,19 @@ import { QuestionBankService } from '../services/question-bank.service';
               (click)="load(result.page.number + 1)">Siguiente</button>
           </nav>
         </ng-container>
-        <section *ngIf="deleting() !== null" role="dialog" aria-label="Confirmar borrado">
-          <p>La pregunta se archivará y se quitará de los tests activos.</p>
-          <button type="button" (click)="remove()">Confirmar</button>
-          <button type="button" (click)="deleting.set(null)">Cancelar</button>
-        </section>
+        <div *ngIf="deleting() !== null" class="modal-backdrop" (click)="cancelDelete()">
+          <section class="summary-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-title"
+            aria-describedby="delete-description" (click)="$event.stopPropagation()" (keydown.escape)="cancelDelete()">
+            <p class="eyebrow">Eliminar pregunta</p>
+            <h2 id="delete-title">¿Seguro que quieres borrarla?</h2>
+            <p id="delete-description">La pregunta se archivará y se quitará de los tests activos. Los intentos anteriores conservarán la versión utilizada.</p>
+            <p *ngIf="error()" class="error" role="alert">{{ error() }}</p>
+            <div class="dialog-actions">
+              <button type="button" autofocus [disabled]="removing()" (click)="cancelDelete()">Cancelar</button>
+              <button class="confirm-delete" type="button" [disabled]="removing()" (click)="remove()">{{ removing() ? 'Eliminando…' : 'Confirmar' }}</button>
+            </div>
+          </section>
+        </div>
       </ng-container>
       <ng-template #editView>
         <app-question-builder [question]="draft()" [saving]="saving()" (saved)="save($event)" (cancelled)="close()" />
@@ -56,13 +73,6 @@ import { QuestionBankService } from '../services/question-bank.service';
     </section>
   `,
   styleUrl: './question-bank-page.component.css',
-  styles: [`
-    header, .filters, nav { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem }
-    header { justify-content:space-between } table { width:100%; margin-bottom:1rem }
-    th,td { padding:.65rem; border-bottom:1px solid #dfe8e2; text-align:left }
-    button { margin:.2rem; padding:.45rem .7rem; border:1px solid #aac2b5; border-radius:.4rem; background:white; color:#215540 }
-    input,select { padding:.45rem; border:1px solid #aac2b5; border-radius:.4rem }
-  `],
 })
 export class QuestionBankPageComponent {
   private readonly service = inject(QuestionBankService);
@@ -77,6 +87,7 @@ export class QuestionBankPageComponent {
   readonly draft = signal<QuestionDraft | null>(null);
   readonly editingId = signal<number | null>(null);
   readonly deleting = signal<number | null>(null);
+  readonly removing = signal(false);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
@@ -119,10 +130,16 @@ export class QuestionBankPageComponent {
         next: () => this.close(), error: (e: HttpErrorResponse) => this.error.set(this.message(e)),
       });
   }
+  cancelDelete() {
+    if (this.removing()) return;
+    this.deleting.set(null);
+    this.error.set(null);
+  }
   remove() {
     const id = this.deleting();
-    if (id === null) return;
-    this.service.remove(id).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+    if (id === null || this.removing()) return;
+    this.removing.set(true);
+    this.service.remove(id).pipe(takeUntilDestroyed(this.destroy), finalize(() => this.removing.set(false))).subscribe({
       next: () => { this.deleting.set(null); this.load(0); },
       error: (e: HttpErrorResponse) => this.error.set(this.message(e)),
     });

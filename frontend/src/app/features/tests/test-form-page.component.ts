@@ -103,7 +103,7 @@ import { TestQuestionsComponent } from '../questions/components/test-questions/t
               <div><dt>Creado por</dt><dd>{{ loadedTest()?.creadorNombre || 'Sin creador' }}</dd></div>
             </dl>
           </section>
-          <button type="button" class="side-button" (click)="previewOpen.set(true)">Vista previa</button>
+          <button type="button" class="side-button" (click)="openPreview()">Vista previa</button>
           <ng-container *ngIf="info() as details">
             <section class="side-card danger-card" *ngIf="!details.intentos">
               <h2>Borrar test</h2>
@@ -114,15 +114,6 @@ import { TestQuestionsComponent } from '../questions/components/test-questions/t
       </aside>
       </div>
       <app-test-questions *ngIf="testId && !loading() && !loadError()" [testId]="testId" />
-      <div class="form-overlay" *ngIf="previewOpen()" (click)="previewOpen.set(false)">
-        <section class="form-dialog" role="dialog" aria-modal="true" aria-label="Vista previa" (click)="$event.stopPropagation()">
-          <h2>Vista previa</h2><h3>{{ form.controls.nombre.value || 'Test sin nombre' }}</h3>
-          <p>{{ form.controls.descripcion.value || 'Sin descripción' }}</p>
-          <p>{{ form.controls.tiempoLimiteMinutos.value ?? 'Sin límite' }} <span *ngIf="form.controls.tiempoLimiteMinutos.value !== null">min</span></p>
-          <p>{{ selectedTagNames() }}</p>
-          <button type="button" class="side-button" (click)="previewOpen.set(false)">Cerrar</button>
-        </section>
-      </div>
       <div class="form-overlay" *ngIf="deleteOpen()" (click)="deleteOpen.set(false)">
         <section class="form-dialog" role="alertdialog" aria-modal="true" aria-label="Confirmar borrado" (click)="$event.stopPropagation()">
           <h2>¿Borrar «{{ loadedTest()?.nombre }}»?</h2>
@@ -204,9 +195,14 @@ export class TestFormPageComponent {
   readonly loadedTest = signal<TestSummary | null>(null);
   readonly info = signal<TestManagementInfo | null>(null);
   readonly tagsOpen = signal(false);
-  readonly previewOpen = signal(false);
   readonly deleteOpen = signal(false);
   testId: number | null = null;
+
+  openPreview(): void {
+    if (this.testId === null) return;
+    if (this.form.dirty && !window.confirm('Hay cambios sin guardar. La vista previa mostrará la versión guardada. ¿Quieres continuar?')) return;
+    void this.router.navigate(['/questions/preview', this.testId]);
+  }
 
   readonly form = this.fb.group({
     nombre: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)]),

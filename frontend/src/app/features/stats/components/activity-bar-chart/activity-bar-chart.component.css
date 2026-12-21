@@ -1,0 +1,28 @@
+.activity-card {
+  background-color: #ffffff;
+  border: 1px solid #e6ece9;
+  border-radius: 1rem;
+}
+
+.activity-title {
+  color: #0b2d23;
+  font-weight: 700;
+}
+
+.activity-select {
+  border-color: #d8e2dd;
+  border-radius: 999px;
+  color: #0b2d23;
+  font-weight: 500;
+  padding-inline: 0.9rem 2rem;
+}
+
+.activity-placeholder {
+  height: 220px;
+}
+
+.chart-container {
+  position: relative;
+  height: 240px;
+  width: 100%;
+}

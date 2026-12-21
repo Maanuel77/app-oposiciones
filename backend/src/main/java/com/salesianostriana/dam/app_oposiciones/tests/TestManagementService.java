@@ -111,7 +111,7 @@ public class TestManagementService {
             test.setActivo(false);
             return;
         }
-        // Test.questions cascades removal; Pregunta.answers already cascades to its responses.
+        // Solo se eliminan las asignaciones del test. Las preguntas siguen en el banco.
         tests.delete(test);
     }
 

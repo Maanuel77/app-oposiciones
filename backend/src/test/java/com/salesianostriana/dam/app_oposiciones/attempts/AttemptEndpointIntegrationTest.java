@@ -62,7 +62,7 @@ class AttemptEndpointIntegrationTest {
     /** Ids de las opciones correctas del test demo, por pregunta, en el orden de las preguntas. */
     private List<List<Long>> correctasPorPregunta() {
         List<Long> preguntas = jdbc.queryForList(
-                "select id from pregunta where test_id = ? order by id", Long.class, testId());
+                "select p.id from pregunta p join test_pregunta a on a.pregunta_id = p.id where a.test_id = ? order by a.orden, a.id", Long.class, testId());
         List<List<Long>> resultado = new ArrayList<>();
         for (Long p : preguntas) {
             resultado.add(jdbc.queryForList(
@@ -72,7 +72,7 @@ class AttemptEndpointIntegrationTest {
     }
 
     private List<Long> preguntaIds() {
-        return jdbc.queryForList("select id from pregunta where test_id = ? order by id", Long.class, testId());
+        return jdbc.queryForList("select p.id from pregunta p join test_pregunta a on a.pregunta_id = p.id where a.test_id = ? order by a.orden, a.id", Long.class, testId());
     }
 
     private String body(int tiempo, List<List<Long>> marcadasPorPregunta) {

@@ -29,7 +29,7 @@ class AccuracyStatsTest {
     }
 
     private Pregunta question(Test test, int correctas) {
-        Pregunta p = new Pregunta("Pregunta de prueba", BigDecimal.ONE, null, test);
+        Pregunta p = new Pregunta("Pregunta de prueba", com.salesianostriana.dam.app_oposiciones.questions.EtiquetaPregunta.FACIL, null, test.getUsuario());
         for (int i = 0; i < 3; i++) p.agregarRespuesta(new Respuesta("Opción " + i, i < correctas));
         em.persist(p);
         return p;
@@ -38,9 +38,9 @@ class AccuracyStatsTest {
     private void attempt(Usuario user, Test test, Pregunta simple, Pregunta multiple, boolean second) {
         RealizacionTest intento = new RealizacionTest(user, test, 30, BigDecimal.ZERO,
                 BigDecimal.ONE, BigDecimal.ZERO);
-        RespuestaSeleccionada s = new RespuestaSeleccionada(simple, !second, BigDecimal.ZERO);
+        RespuestaSeleccionada s = new RespuestaSeleccionada(simple, !second, BigDecimal.ZERO, BigDecimal.ONE);
         s.agregarRespuesta(simple.getRespuestas().get(second ? 1 : 0));
-        RespuestaSeleccionada m = new RespuestaSeleccionada(multiple, second, BigDecimal.ZERO);
+        RespuestaSeleccionada m = new RespuestaSeleccionada(multiple, second, BigDecimal.ZERO, BigDecimal.ONE);
         if (second) {
             m.agregarRespuesta(multiple.getRespuestas().get(0));
             m.agregarRespuesta(multiple.getRespuestas().get(1));
@@ -55,6 +55,7 @@ class AccuracyStatsTest {
         Usuario uno = user("accuracy-one@example.test");
         Usuario otro = user("accuracy-two@example.test");
         Test test = new Test("Precisión de prueba", null, null);
+        test.setUsuario(uno);
         em.persist(test);
         Pregunta simple = question(test, 1);
         Pregunta multiple = question(test, 2);

@@ -80,13 +80,13 @@ public interface TestRepository extends JpaRepository<Test, Long> {
     @Query("select distinct t from Test t where t.id = :id and t.activo = true")
     java.util.Optional<Test> findActiveForManagementById(@Param("id") Long id);
 
-    @Query("select p.test.id, count(p) from Pregunta p where p.test.id in :ids and p.archivada = false group by p.test.id")
+    @Query("select p.test.id, count(p) from TestPregunta p where p.test.id in :ids and p.pregunta.archivada = false group by p.test.id")
     List<Object[]> countQuestionsByTestIds(@Param("ids") List<Long> ids);
 
-    @Query("select count(p) from Pregunta p where p.test.id = :id and p.archivada = false")
+    @Query("select count(p) from TestPregunta p where p.test.id = :id and p.pregunta.archivada = false")
     long countQuestionsByTestId(@Param("id") Long id);
 
-    @Query("select sum(p.puntuacion) from Pregunta p where p.test.id = :id and p.archivada = false")
+    @Query("select sum(p.puntuacion) from TestPregunta p where p.test.id = :id and p.pregunta.archivada = false")
     java.math.BigDecimal sumActiveQuestionPoints(@Param("id") Long id);
 
     @Query("select count(r) from RealizacionTest r where r.test.id = :id")

@@ -78,7 +78,7 @@ class AttemptsSeedDevTest {
         for (Map<String, Object> intento : intentos()) {
             Long intentoId = ((Number) intento.get("id")).longValue();
             List<Map<String, Object>> selecciones = jdbc.queryForList(
-                    "select rs.id, rs.pregunta_id, rs.acertada, rs.puntos_obtenidos as puntos, p.puntuacion "
+                    "select rs.id, rs.pregunta_id, rs.acertada, rs.puntos_obtenidos as puntos, rs.puntuacion_maxima as puntuacion "
                             + "from respuesta_seleccionada rs join pregunta p on p.id = rs.pregunta_id "
                             + "where rs.realizacion_id = ? order by rs.id", intentoId);
             assertEquals(4, selecciones.size(), "una selección por pregunta en el intento " + intentoId);
@@ -104,7 +104,7 @@ class AttemptsSeedDevTest {
             }
 
             BigDecimal maxima = jdbc.queryForObject(
-                    "select sum(puntuacion) from pregunta where test_id = (select id from test where nombre = ?)",
+                    "select sum(puntuacion) from test_pregunta where test_id = (select id from test where nombre = ?)",
                     BigDecimal.class, NOMBRE_TEST);
             assertEquals(0, suma.compareTo((BigDecimal) intento.get("obtenida")), "puntuación obtenida del intento " + intentoId);
             assertEquals(0, maxima.compareTo((BigDecimal) intento.get("maxima")), "puntuación máxima del intento " + intentoId);

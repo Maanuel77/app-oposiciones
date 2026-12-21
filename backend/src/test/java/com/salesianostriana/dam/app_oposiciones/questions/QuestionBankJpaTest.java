@@ -1,53 +1,71 @@
 package com.salesianostriana.dam.app_oposiciones.questions;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-
-import java.math.BigDecimal;
-
+import com.salesianostriana.dam.app_oposiciones.dto.*;
 import com.salesianostriana.dam.app_oposiciones.service.QuestionBankService;
-import com.salesianostriana.dam.app_oposiciones.tests.Test;
+import com.salesianostriana.dam.app_oposiciones.service.QuestionService;
+import com.salesianostriana.dam.app_oposiciones.tests.*;
+import com.salesianostriana.dam.app_oposiciones.users.Usuario;
 import jakarta.persistence.EntityManager;
-import org.junit.jupiter.api.TestInstance;
+import java.math.BigDecimal;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@TestInstance(TestInstance.Lifecycle.PER_METHOD)
+@Transactional
 class QuestionBankJpaTest {
-    @Autowired private EntityManager em;
-    @Autowired private QuestionBankService bank;
+    @Autowired EntityManager em;
+    @Autowired QuestionService questions;
+    @Autowired QuestionBankService bank;
+    @Autowired AsignacionPreguntasService assignments;
 
     @org.junit.jupiter.api.Test
-    @Transactional
-    void filtersAndPagesActiveQuestionsWithAllAnswers() {
-        Test test = new Test("Banco de prueba", null, null);
-        em.persist(test);
-        for (int i = 0; i < 3; i++) {
-            Pregunta question = new Pregunta("Banco de prueba " + i, BigDecimal.ONE, null, test);
-            question.agregarRespuesta(new Respuesta("A", true));
-            question.agregarRespuesta(new Respuesta("B", i == 2));
-            em.persist(question);
-        }
-        Pregunta archived = new Pregunta("Banco de prueba archivada", BigDecimal.ONE, null, test);
-        archived.archivar();
-        em.persist(archived);
-        em.flush();
-        em.clear();
+    void crearAsignarCompartirQuitarYRecalcular() {
+        Usuario owner = em.find(Usuario.class, 1L);
+        var dto = new SaveQuestionRequestDto("Pregunta independiente", EtiquetaPregunta.FACIL, null,
+                List.of(new SaveAnswerRequestDto("A", true), new SaveAnswerRequestDto("B", false)));
+        var question = questions.create(dto, owner);
+        assertEquals(1, bank.bank("Pregunta independiente", EtiquetaPregunta.FACIL, true, PageRequest.of(0, 10)).getTotalElements());
+        var first = new Test("Primero banco", null, null);
+        var second = new Test("Segundo banco", null, null);
+        first.setUsuario(owner);
+        second.setUsuario(owner);
+        em.persist(first);
+        em.persist(second);
+        assignments.asignar(first.getId(), List.of(new AsignarPreguntaDto(question.id(), new BigDecimal("2.50"), null)));
+        assignments.asignar(second.getId(), List.of(new AsignarPreguntaDto(question.id(), BigDecimal.ONE, null)));
+        assertEquals(0, first.getCalificacionMaxima().compareTo(new BigDecimal("2.50")));
+        assertEquals(0, second.getCalificacionMaxima().compareTo(BigDecimal.ONE));
+        assertEquals(409, assertThrows(ResponseStatusException.class, () -> assignments.asignar(first.getId(),
+                List.of(new AsignarPreguntaDto(question.id(), BigDecimal.ONE, null)))).getStatusCode().value());
+        assignments.editar(first.getId(), question.id(), new EditarAsignacionDto(BigDecimal.TEN, 2));
+        assertEquals(0, first.getCalificacionMaxima().compareTo(BigDecimal.TEN));
+        assignments.quitar(first.getId(), question.id());
+        assertEquals(0, first.getCalificacionMaxima().signum());
+        assertEquals(1, assignments.listar(second.getId()).size());
+        questions.delete(question.id());
+        assertTrue(assignments.listar(second.getId()).isEmpty());
+        assertEquals(0, second.getCalificacionMaxima().signum());
+    }
 
-        var first = bank.bank(test.getId(), "Banco de prueba", null, PageRequest.of(0, 2));
-        var second = bank.bank(test.getId(), "Banco de prueba", null, PageRequest.of(1, 2));
-        var multiple = bank.bank(test.getId(), "", QuestionType.MULTIPLE, PageRequest.of(0, 10));
-        var single = bank.bank(test.getId(), "", QuestionType.UNICA, PageRequest.of(0, 10));
-        assertEquals(3, first.getTotalElements());
-        assertEquals(2, first.getTotalPages());
-        assertEquals(1, second.getContent().size());
-        assertFalse(first.getContent().stream().anyMatch(q -> q.id().equals(second.getContent().getFirst().id())));
-        assertEquals(1, multiple.getTotalElements());
-        assertEquals(2, single.getTotalElements());
-        assertEquals(2, multiple.getContent().getFirst().respuestas().size());
-        assertEquals(0, bank.bank(test.getId(), "inexistente", null, PageRequest.of(0, 2)).getTotalElements());
+    @org.junit.jupiter.api.Test
+    void editarConservaVersionAnterior() {
+        var owner = em.find(Usuario.class, 1L);
+        var dto = new SaveQuestionRequestDto("Original banco", EtiquetaPregunta.MEDIO, null,
+                List.of(new SaveAnswerRequestDto("A", true), new SaveAnswerRequestDto("B", false)));
+        var old = questions.create(dto, owner);
+        var test = new Test("Versionado", null, null);
+        test.setUsuario(owner);
+        em.persist(test);
+        assignments.asignar(test.getId(), List.of(new AsignarPreguntaDto(old.id(), BigDecimal.ONE, null)));
+        var updated = questions.update(old.id(), new SaveQuestionRequestDto("Nueva banco", EtiquetaPregunta.DIFICIL,
+                null, dto.respuestas()));
+        assertNotEquals(old.id(), updated.id());
+        assertTrue(em.find(Pregunta.class, old.id()).isArchivada());
+        assertEquals(updated.id(), assignments.listar(test.getId()).getFirst().pregunta().id());
     }
 }

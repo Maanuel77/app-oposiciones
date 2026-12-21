@@ -60,14 +60,19 @@ public class RespuestaSeleccionada {
     @Column(nullable = false, precision = 6, scale = 2)
     private BigDecimal puntosObtenidos;
 
+    @Column(name = "puntuacion_maxima", nullable = false, precision = 6, scale = 2,
+            columnDefinition = "numeric(6,2) default 0")
+    private BigDecimal puntuacionMaxima;
+
     protected RespuestaSeleccionada() {
         // Requerido por JPA.
     }
 
-    public RespuestaSeleccionada(Pregunta pregunta, boolean acertada, BigDecimal puntosObtenidos) {
+    public RespuestaSeleccionada(Pregunta pregunta, boolean acertada, BigDecimal puntosObtenidos, BigDecimal puntuacionMaxima) {
         this.pregunta = pregunta;
         this.acertada = acertada;
         this.puntosObtenidos = puntosObtenidos;
+        this.puntuacionMaxima = puntuacionMaxima;
     }
 
     /** Marca una opción. Debe pertenecer a la pregunta de esta selección. */
@@ -116,6 +121,8 @@ public class RespuestaSeleccionada {
     public boolean isAcertada() {
         return acertada;
     }
+
+    public BigDecimal getPuntuacionMaxima() { return puntuacionMaxima; }
 
     public BigDecimal getPuntosObtenidos() {
         return puntosObtenidos;

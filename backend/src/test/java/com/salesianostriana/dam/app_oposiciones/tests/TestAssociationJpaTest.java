@@ -33,8 +33,7 @@ class TestAssociationJpaTest {
         test.setEtiquetas(Set.of(etiqueta));
         entityManager.persist(test);
 
-        Pregunta pregunta = new Pregunta("Pregunta de prueba", BigDecimal.ONE, null, test);
-        entityManager.persist(pregunta);
+        Pregunta pregunta = QuestionFixtures.asignar(entityManager, test, "Pregunta de prueba", BigDecimal.ONE);
         entityManager.flush();
         Long testId = test.getId();
         entityManager.clear();
@@ -43,6 +42,8 @@ class TestAssociationJpaTest {
         PersistenceUnitUtil persistence = entityManager.getEntityManagerFactory().getPersistenceUnitUtil();
         assertFalse(persistence.isLoaded(reloaded, "usuario"));
         assertFalse(persistence.isLoaded(reloaded, "etiquetas"));
-        assertFalse(persistence.isLoaded(reloaded, "preguntas"));
+        var enlace = entityManager.createQuery("select a from TestPregunta a where a.test.id = :id", TestPregunta.class)
+                .setParameter("id", testId).getSingleResult();
+        assertFalse(persistence.isLoaded(enlace, "pregunta"));
     }
 }

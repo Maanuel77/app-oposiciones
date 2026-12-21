@@ -9,6 +9,7 @@ import { UserAdminListPageComponent } from './features/users/user-admin-list-pag
 import { TestFormPageComponent } from './features/tests/test-form-page.component';
 import { TagManagementPageComponent } from './features/tags/tag-management-page.component';
 import { ATTEMPT_DETAIL_PATH } from './features/attempts/attempt-routes';
+import { roleGuard } from './core/auth/role.guard';
 
 export const routes: Routes = [
   // Javier — auth

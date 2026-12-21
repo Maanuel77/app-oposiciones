@@ -9,6 +9,7 @@ import { StatsDashboardPageComponent } from './stats-dashboard-page.component';
 
 const URL = `${environment.apiUrl}/stats/evolution`;
 const ACC_URL = `${environment.apiUrl}/stats/accuracy`;
+const TAG_URL = `${environment.apiUrl}/stats/by-tag`;
 
 const CON_DATOS: ScoreEvolution = {
   serie: [
@@ -59,6 +60,7 @@ describe('StatsDashboardPageComponent', () => {
     ev ? evReq.flush(ev) : evReq.flush({ title: 'Error' }, fail);
     const accReq = http.expectOne(ACC_URL);
     acc ? accReq.flush(acc) : accReq.flush({ title: 'Error' }, fail);
+    http.expectOne(TAG_URL).flush([{ etiquetaId: 1, etiquetaNombre: 'Constitución', notaMedia: 7.5, totalIntentos: 2 }]);
     fixture.detectChanges();
   }
 
@@ -97,21 +99,21 @@ describe('StatsDashboardPageComponent', () => {
   it('si el servidor omite notaMedia y mejorNota también muestra «—», no un hueco', () => {
     http.expectOne(URL).flush({ serie: [], totalTestsCompletados: 0 });
     http.expectOne(ACC_URL).flush(PRECISION_VACIA);
+    http.expectOne(TAG_URL).flush([]);
     fixture.detectChanges();
 
     expect(text('kpi-media')).toContain('—');
     expect(text('kpi-mejor')).toContain('—');
   });
 
-  it('los marcadores de Javier y Daniel siguen pendientes y sin gráfica inventada', () => {
+  it('el marcador de actividad sigue pendiente y la ranura de Daniel integra su gráfica', () => {
     respond(CON_DATOS);
 
-    for (const id of ['slot-activity', 'slot-tags']) {
-      expect(slot(id).querySelector('[data-testid=slot-pending]')).not.toBeNull();
-      expect(slot(id).querySelector('canvas')).toBeNull();
-    }
+    expect(slot('slot-activity').querySelector('[data-testid=slot-pending]')).not.toBeNull();
+    expect(slot('slot-activity').querySelector('canvas')).toBeNull();
+    expect(slot('slot-tags').querySelector('app-tag-performance-radar-chart canvas')).not.toBeNull();
     expect(slot('slot-accuracy').querySelector('[data-testid=slot-pending]')).toBeNull();
-    expect(el().querySelectorAll('canvas')).toHaveLength(2);
+    expect(el().querySelectorAll('canvas')).toHaveLength(3);
   });
 
   it('un error en la evolución no oculta la gráfica de precisión y permite reintentar', () => {

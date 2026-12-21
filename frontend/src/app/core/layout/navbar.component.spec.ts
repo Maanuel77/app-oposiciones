@@ -13,15 +13,17 @@ describe('NavbarComponent', () => {
   it('shows common links and hides administration links for a regular user', () => {
     const fixture = TestBed.createComponent(NavbarComponent);
     fixture.componentRef.setInput('isAdmin', false);
+    fixture.componentRef.setInput('userName', 'Lucía Romero');
     fixture.detectChanges();
 
     const links = Array.from(
       fixture.nativeElement.querySelectorAll('nav a') as NodeListOf<HTMLAnchorElement>,
       (link) => link.textContent?.trim(),
     );
-    expect(links).toEqual(['Catálogo', 'Mis intentos', 'Estadísticas', 'Mi perfil']);
-    expect(fixture.nativeElement.querySelector('a[href="/profile"]')).not.toBeNull();
     expect(links).toEqual(['Catálogo', 'Mis tests', 'Mis intentos', 'Estadísticas']);
+    (fixture.nativeElement.querySelector('.user-indicator') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.profile-menu a[href="/profile"]')?.textContent?.trim()).toBe('Mi perfil');
   });
 
   it('displays the current user name and initials when available', () => {

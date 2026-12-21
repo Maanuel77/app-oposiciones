@@ -4,6 +4,8 @@ import com.salesianostriana.dam.app_oposiciones.attempts.dto.AttemptResultDetail
 import com.salesianostriana.dam.app_oposiciones.attempts.dto.AttemptResultDetailDto.AnswerResultDto;
 import com.salesianostriana.dam.app_oposiciones.attempts.dto.AttemptResultDetailDto.QuestionResultDto;
 import com.salesianostriana.dam.app_oposiciones.attempts.dto.SubmitAttemptRequestDto;
+import com.salesianostriana.dam.app_oposiciones.attempts.exception.AttemptAccessDeniedException;
+import com.salesianostriana.dam.app_oposiciones.attempts.exception.AttemptNotFoundException;
 import com.salesianostriana.dam.app_oposiciones.attempts.scoring.CalculadoraNota;
 import com.salesianostriana.dam.app_oposiciones.attempts.scoring.CorreccionPregunta;
 import com.salesianostriana.dam.app_oposiciones.attempts.scoring.PreguntaACorregir;
@@ -97,6 +99,49 @@ public class AttemptService {
         realizaciones.save(intento);
 
         return toDto(intento, delTest, porPregunta, marcadas);
+    }
+
+    /**
+     * Consulta de un intento ya entregado (#18). Solo su dueño o un ADMIN (D-02): 404 si no existe, 403 si existe
+     * y es de otro usuario.
+     *
+     * <p>La corrección se reconstruye con lo guardado al entregar, sin recalcular: {@code acertada} y
+     * {@code puntosObtenidos} salen de {@link RespuestaSeleccionada}, y el enunciado, la explicación, la
+     * puntuación y las opciones salen de la {@link Pregunta} a la que apunta cada selección. Editar una pregunta
+     * archiva la versión anterior y crea otra (D-10), y borrarla solo la archiva (D-09), así que esa fila
+     * conserva su contenido original; no se consulta el test actual para saber qué preguntas tenía el intento.
+     */
+    @Transactional(readOnly = true)
+    public AttemptResultDetailDto detalle(Long intentoId, String emailUsuario, boolean esAdmin) {
+        RealizacionTest intento = realizaciones.findDetalleById(intentoId)
+                .orElseThrow(() -> new AttemptNotFoundException(intentoId));
+        if (!esAdmin && !intento.getUsuario().getEmail().equals(emailUsuario)) {
+            throw new AttemptAccessDeniedException(intentoId);
+        }
+        // Pasos 2 y 3 de la consulta: opciones de cada pregunta y opciones marcadas, en la misma sesión (sin N+1)
+        realizaciones.findPreguntasConOpciones(intentoId);
+        realizaciones.findSeleccionesConMarcadas(intentoId);
+
+        List<QuestionResultDto> preguntasDto = intento.getRespuestasSeleccionadas().stream().map(seleccion -> {
+            Pregunta p = seleccion.getPregunta();
+            Set<Long> marcadas = seleccion.getRespuestas().stream().map(Respuesta::getId).collect(Collectors.toSet());
+            List<AnswerResultDto> respuestas = p.getRespuestas().stream()
+                    .map(r -> new AnswerResultDto(r.getId(), r.getTexto(), r.isEsCorrecta(), marcadas.contains(r.getId())))
+                    .toList();
+            return new QuestionResultDto(p.getId(), p.getEnunciado(), p.getExplicacion(), p.getPuntuacion(),
+                    seleccion.isAcertada(), seleccion.getPuntosObtenidos(), respuestas);
+        }).toList();
+
+        return new AttemptResultDetailDto(
+                intento.getId(),
+                intento.getTest().getId(),
+                intento.getTest().getNombre(),
+                intento.getFechaRealizacion(),
+                intento.getTiempoEmpleadoSegundos(),
+                intento.getPuntuacionObtenida(),
+                intento.getPuntuacionMaxima(),
+                intento.getNotaSobreDiez(),
+                preguntasDto);
     }
 
     private AttemptResultDetailDto toDto(RealizacionTest intento,

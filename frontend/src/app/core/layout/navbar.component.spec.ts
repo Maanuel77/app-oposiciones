@@ -19,7 +19,8 @@ describe('NavbarComponent', () => {
       fixture.nativeElement.querySelectorAll('nav a') as NodeListOf<HTMLAnchorElement>,
       (link) => link.textContent?.trim(),
     );
-    expect(links).toEqual(['Catálogo', 'Mis intentos', 'Estadísticas']);
+    expect(links).toEqual(['Catálogo', 'Mis intentos', 'Estadísticas', 'Mi perfil']);
+    expect(fixture.nativeElement.querySelector('a[href="/profile"]')).not.toBeNull();
   });
 
   it('displays the current user name and initials when available', () => {
@@ -42,6 +43,7 @@ describe('NavbarComponent', () => {
     );
     expect(links).toContain('Etiquetas');
     expect(links).toContain('Usuarios');
+    expect(fixture.nativeElement.querySelector('a[href="/admin/users"]')).not.toBeNull();
     expect(links).toContain('Nuevo test');
   });
 });

@@ -15,12 +15,13 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
         <a routerLink="/tests" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Catálogo</a>
         <a routerLink="/attempts" routerLinkActive="active">Mis intentos</a>
         <a routerLink="/stats" routerLinkActive="active">Estadísticas</a>
+        <a routerLink="/profile" routerLinkActive="active">Mi perfil</a>
         @if (isAdmin()) {
           <span class="admin-divider" aria-hidden="true"></span>
           <a routerLink="/tests/new" routerLinkActive="active">Nuevo test</a>
           <a routerLink="/questions" routerLinkActive="active">Banco de preguntas</a>
           <a routerLink="/tags" routerLinkActive="active">Etiquetas</a>
-          <a routerLink="/users" routerLinkActive="active">Usuarios</a>
+          <a routerLink="/admin/users" routerLinkActive="active">Usuarios</a>
         }
       </nav>
       @if (userName()) {

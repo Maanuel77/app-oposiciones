@@ -4,6 +4,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.salesianostriana.dam.app_oposiciones.users.IncorrectCurrentPasswordException;
+import com.salesianostriana.dam.app_oposiciones.users.SelfRoleModificationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -38,6 +40,31 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setProperty("errors", fieldErrors);
 
         return handleExceptionInternal(exception, problem, headers, status, request);
+    }
+
+    @ExceptionHandler(IncorrectCurrentPasswordException.class)
+    public ProblemDetail passwordActualIncorrecta(IncorrectCurrentPasswordException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problema.setTitle("Contraseña actual incorrecta");
+        return problema;
+    }
+
+    @ExceptionHandler(SelfRoleModificationException.class)
+    public ProblemDetail modificacionPropiaNoPermitida(SelfRoleModificationException ex) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+        problema.setTitle("Operación no permitida");
+        return problema;
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ProblemDetail filtroIncorrecto(IllegalArgumentException ex) {
+        return problema(ex.getMessage());
+    }
+
+    private ProblemDetail problema(String detalle) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detalle);
+        problema.setTitle("Petición incorrecta");
+        return problema;
     }
 
     @ExceptionHandler(Exception.class)

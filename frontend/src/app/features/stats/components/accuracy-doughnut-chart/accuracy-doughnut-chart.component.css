@@ -1,0 +1,11 @@
+.accuracy-card { background: white; border-radius: 1rem; padding: 1.5rem; color: #123b32; }
+h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+.chart-wrap { position: relative; height: 15rem; }
+.legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+.legend li { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.dot { width: .75rem; height: .75rem; border-radius: 50%; display: inline-block; }
+.correct { background: #005b43; }
+.incorrect { background: #ad5132; }
+.blank { background: #81918b; }
+.comparison { border-top: 1px solid #dce5e0; padding-top: .75rem; }
+.comparison p { margin-bottom: .35rem; }

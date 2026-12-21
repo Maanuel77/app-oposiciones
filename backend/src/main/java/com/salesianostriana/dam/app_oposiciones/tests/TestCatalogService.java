@@ -32,30 +32,45 @@ public class TestCatalogService {
 
     @Transactional(readOnly = true)
     public Page<TestCatalogDto> catalog(String texto, List<Long> etiquetas, Pageable requested) {
+        return catalogPage(texto, etiquetas, requested, null, false);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<TestCatalogDto> managedCatalog(String texto, List<Long> etiquetas, Pageable requested,
+                                                String email, boolean admin) {
+        return catalogPage(texto, etiquetas, requested, email, admin);
+    }
+
+    private Page<TestCatalogDto> catalogPage(String texto, List<Long> etiquetas, Pageable requested,
+                                             String email, boolean admin) {
         int size = requested.isPaged()
                 ? Math.min(requested.getPageSize(), maxPageSize)
                 : defaultPageSize;
+        Sort sort = requested.getSort().getOrderFor("nombre") != null
+                ? Sort.by(requested.getSort().getOrderFor("nombre")).and(Sort.by(Sort.Direction.DESC, "id"))
+                : Sort.by(Sort.Direction.DESC, "id");
         Pageable pageable = org.springframework.data.domain.PageRequest.of(
                 requested.isPaged() ? requested.getPageNumber() : 0,
                 size,
-                Sort.by(Sort.Direction.DESC, "id"));
+                sort);
 
         String normalizedText = texto == null ? "" : texto.trim();
         Set<Long> tagIds = etiquetas == null ? Set.of() : etiquetas.stream()
                 .filter(id -> id != null && id > 0)
                 .collect(Collectors.toSet());
-        Page<Long> idsPage = repository.findCatalogIds(
-                normalizedText,
-                !tagIds.isEmpty(),
-                tagIds.isEmpty() ? Set.of(-1L) : tagIds,
-                pageable);
+        Set<Long> queryTags = tagIds.isEmpty() ? Set.of(-1L) : tagIds;
+        Page<Long> idsPage = email == null
+                ? repository.findCatalogIds(normalizedText, !tagIds.isEmpty(), queryTags, pageable)
+                : repository.findManagedIds(email, admin, normalizedText, !tagIds.isEmpty(), queryTags, pageable);
 
         if (idsPage.isEmpty()) {
             return new PageImpl<>(List.of(), pageable, idsPage.getTotalElements());
         }
 
         List<Long> ids = idsPage.getContent();
-        Map<Long, Test> testsById = repository.findCatalogEntriesWithRelations(ids).stream()
+        List<Test> entries = email == null ? repository.findCatalogEntriesWithRelations(ids)
+                : repository.findManagedEntriesWithRelations(ids);
+        Map<Long, Test> testsById = entries.stream()
                 .collect(Collectors.toMap(Test::getId, Function.identity()));
         Map<Long, Long> questionCounts = questionCounts(ids);
         List<TestCatalogDto> content = ids.stream()
@@ -72,6 +87,13 @@ public class TestCatalogService {
         return toSummaryDto(test, repository.countQuestionsByTestId(id));
     }
 
+    TestSummaryDto managementSummary(Test test) {
+        return new TestSummaryDto(test.getId(), test.getNombre(), test.getDescripcion(), test.getTiempoLimiteMinutos(),
+                etiquetas(test), repository.countQuestionsByTestId(test.getId()),
+                test.getUsuario() == null ? null : test.getUsuario().getId(),
+                test.getUsuario() == null ? null : test.getUsuario().getNombre(), test.isActivo());
+    }
+
     private Map<Long, Long> questionCounts(List<Long> ids) {
         Map<Long, Long> counts = new HashMap<>();
         for (Object[] row : repository.countQuestionsByTestIds(ids)) {
@@ -85,7 +107,7 @@ public class TestCatalogService {
                 test.getId(), test.getNombre(), test.getDescripcion(), test.getTiempoLimiteMinutos(),
                 etiquetas(test), questionCount,
                 test.getUsuario() == null ? null : test.getUsuario().getId(),
-                test.getUsuario() == null ? null : test.getUsuario().getNombre());
+                test.getUsuario() == null ? null : test.getUsuario().getNombre(), test.isActivo());
     }
 
     private TestSummaryDto toSummaryDto(Test test, long questionCount) {
@@ -93,7 +115,7 @@ public class TestCatalogService {
                 test.getId(), test.getNombre(), test.getDescripcion(), test.getTiempoLimiteMinutos(),
                 etiquetas(test), questionCount,
                 test.getUsuario() == null ? null : test.getUsuario().getId(),
-                test.getUsuario() == null ? null : test.getUsuario().getNombre());
+                test.getUsuario() == null ? null : test.getUsuario().getNombre(), test.isActivo());
     }
 
     private List<TestEtiquetaDto> etiquetas(Test test) {

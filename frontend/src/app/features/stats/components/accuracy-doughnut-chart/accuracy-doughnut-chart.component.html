@@ -1,0 +1,27 @@
+<section class="accuracy-card" aria-label="Precisión global">
+  <h2>Distribución de respuestas</h2>
+  @if (loading()) {
+    <p role="status">Cargando estadísticas…</p>
+  } @else if (error()) {
+    <p role="alert">No se pudieron cargar las estadísticas.</p>
+    <button type="button" class="btn btn-outline-success" (click)="load()">Reintentar</button>
+  } @else if (stats(); as data) {
+    @if (data.total === 0) {
+      <p>Aún no hay respuestas registradas. Realiza un test para ver tu precisión.</p>
+    } @else {
+      <div class="chart-wrap">
+        <canvas baseChart [type]="'doughnut'" [data]="chartData()" [options]="chartOptions"
+          role="img" aria-label="Proporción de aciertos, fallos y respuestas en blanco"></canvas>
+      </div>
+      <ul class="legend">
+        <li><span class="dot correct"></span>Aciertos <strong>{{ data.aciertos }} · {{ data.porcentajeAciertos | number:'1.0-1' }} %</strong></li>
+        <li><span class="dot incorrect"></span>Fallos <strong>{{ data.fallos }} · {{ data.porcentajeFallos | number:'1.0-1' }} %</strong></li>
+        <li><span class="dot blank"></span>En blanco <strong>{{ data.blancos }} · {{ data.porcentajeBlancos | number:'1.0-1' }} %</strong></li>
+      </ul>
+      <div class="comparison">
+        <p>Simples <strong>{{ data.simples.precision | number:'1.0-1' }} %</strong> ({{ data.simples.aciertos }}/{{ data.simples.total }})</p>
+        <p>Multirrespuesta <strong>{{ data.multiples.precision | number:'1.0-1' }} %</strong> ({{ data.multiples.aciertos }}/{{ data.multiples.total }})</p>
+      </div>
+    }
+  }
+</section>

@@ -42,7 +42,7 @@ public class UsuarioService {
     public Page<UserSummaryDto> buscarUsuariosFiltro(UsuarioFilterDto filtro, Pageable pageable) {
         PredicateSpecification<Usuario> spec = UsuarioSpecifications.conFiltroDinamico(filtro);
 
-        Page<Usuario> paginaEntidades = usuarioRepository.findAll(spec, pageable);
+        Page<Usuario> paginaEntidades = usuarioRepository.findBy(spec, query -> query.page(pageable));
         return paginaEntidades.map(this::convertirAResumenDto);
     }
 

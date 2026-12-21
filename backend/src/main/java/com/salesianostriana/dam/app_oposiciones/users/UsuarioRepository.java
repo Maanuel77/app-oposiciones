@@ -1,7 +1,6 @@
 package com.salesianostriana.dam.app_oposiciones.users;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.PredicateSpecification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -18,6 +17,4 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long>, JpaSpec
     @EntityGraph(attributePaths = {})
     List<Usuario> findAll(PredicateSpecification<Usuario> spec);
 
-    @EntityGraph(attributePaths = {})
-    Page<Usuario> findAll(PredicateSpecification<Usuario> spec, Pageable pageable);
 }

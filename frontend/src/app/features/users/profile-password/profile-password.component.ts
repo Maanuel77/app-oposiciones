@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -17,6 +18,7 @@ import { UsersService } from '../users.service';
 })
 export class ProfilePasswordComponent implements OnInit {
   private readonly usersService = inject(UsersService);
+  private readonly location = inject(Location);
 
   protected readonly profile = signal<UserProfileDto | null>(null);
   protected readonly loadingProfile = signal(false);
@@ -51,6 +53,7 @@ export class ProfilePasswordComponent implements OnInit {
     this.successMessage.set(null);
     this.errorMessage.set(null);
     this.fieldErrors.set([]);
+    this.location.back();
   }
 
   protected loadProfile(): void {

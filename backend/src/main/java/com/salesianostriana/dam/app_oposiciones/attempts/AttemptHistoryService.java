@@ -4,6 +4,8 @@ import com.salesianostriana.dam.app_oposiciones.attempts.dto.AttemptHistoryAdmin
 import com.salesianostriana.dam.app_oposiciones.attempts.dto.AttemptHistoryDto;
 import com.salesianostriana.dam.app_oposiciones.users.Usuario;
 import com.salesianostriana.dam.app_oposiciones.users.UsuarioRepository;
+import com.salesianostriana.dam.app_oposiciones.tests.TestVersion;
+import com.salesianostriana.dam.app_oposiciones.tests.TestVersionRepository;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -35,15 +37,18 @@ public class AttemptHistoryService {
 
     private final AttemptHistoryRepository history;
     private final UsuarioRepository usuarios;
+    private final TestVersionRepository versions;
     private final int defaultPageSize;
     private final int maxPageSize;
 
     public AttemptHistoryService(AttemptHistoryRepository history,
                                  UsuarioRepository usuarios,
+                                 TestVersionRepository versions,
                                  @Value("${app.pagination.default-page-size:10}") int defaultPageSize,
                                  @Value("${app.pagination.max-page-size:100}") int maxPageSize) {
         this.history = history;
         this.usuarios = usuarios;
+        this.versions = versions;
         this.defaultPageSize = defaultPageSize;
         this.maxPageSize = maxPageSize;
     }
@@ -87,6 +92,9 @@ public class AttemptHistoryService {
         // Segunda consulta: solo las filas de la página, con test, etiquetas y alumno en un único SELECT.
         Map<Long, RealizacionTest> porId = history.findHistoryWithRelations(ids.getContent()).stream()
                 .collect(Collectors.toMap(RealizacionTest::getId, Function.identity()));
+        var versionIds = porId.values().stream().map(RealizacionTest::getVersion).filter(Objects::nonNull)
+                .map(TestVersion::getId).distinct().toList();
+        if (!versionIds.isEmpty()) versions.findAllByIdIn(versionIds);
         List<T> content = ids.getContent().stream()
                 .map(porId::get)
                 .filter(Objects::nonNull)

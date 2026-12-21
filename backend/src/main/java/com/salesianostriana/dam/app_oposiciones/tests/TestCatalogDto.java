@@ -10,5 +10,6 @@ public record TestCatalogDto(
         List<TestEtiquetaDto> etiquetas,
         long numeroPreguntas,
         Long creadorId,
-        String creadorNombre) {
+        String creadorNombre,
+        boolean activo) {
 }

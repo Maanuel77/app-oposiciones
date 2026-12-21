@@ -32,7 +32,7 @@ public class QuestionService {
 
         @Transactional(readOnly = true)
         public List<QuestionExamDto> exam(Long testId) {
-                requireTest(testId);
+                tests.findByIdAndActivoTrue(testId).orElseThrow(() -> new TestNotFoundException(testId));
                 return questions.findByTestIdAndArchivadaFalseOrderById(testId).stream().map(q -> new QuestionExamDto(
                                 q.getId(),
                                 q.getEnunciado(),

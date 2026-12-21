@@ -1,6 +1,7 @@
 package com.salesianostriana.dam.app_oposiciones.attempts;
 
 import com.salesianostriana.dam.app_oposiciones.tests.Test;
+import com.salesianostriana.dam.app_oposiciones.tests.TestVersion;
 import com.salesianostriana.dam.app_oposiciones.users.Usuario;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -58,6 +59,10 @@ public class RealizacionTest {
     @JoinColumn(name = "test_id", nullable = false)
     private Test test;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "test_version_id")
+    private TestVersion version;
+
     @OneToMany(
             mappedBy = "realizacion",
             fetch = FetchType.LAZY,
@@ -83,6 +88,13 @@ public class RealizacionTest {
         this.puntuacionObtenida = puntuacionObtenida;
         this.puntuacionMaxima = puntuacionMaxima;
         this.notaSobreDiez = notaSobreDiez;
+    }
+
+    public RealizacionTest(Usuario usuario, Test test, TestVersion version, int tiempoEmpleadoSegundos,
+                           BigDecimal puntuacionObtenida, BigDecimal puntuacionMaxima,
+                           BigDecimal notaSobreDiez) {
+        this(usuario, test, tiempoEmpleadoSegundos, puntuacionObtenida, puntuacionMaxima, notaSobreDiez);
+        this.version = version;
     }
 
     /** Añade la respuesta a la colección y mantiene sincronizado el lado propietario. */
@@ -135,6 +147,14 @@ public class RealizacionTest {
 
     public Test getTest() {
         return test;
+    }
+
+    public TestVersion getVersion() {
+        return version;
+    }
+
+    public void setVersion(TestVersion version) {
+        this.version = version;
     }
 
     public List<RespuestaSeleccionada> getRespuestasSeleccionadas() {

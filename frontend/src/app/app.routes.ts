@@ -4,6 +4,7 @@ import { LoginPageComponent } from './features/auth/login-page/login-page.compon
 import { RegisterPageComponent } from './features/auth/register-page/register-page.component';
 import { authGuard } from './core/auth/auth.guard';
 import { TestCatalogPageComponent } from './features/tests/test-catalog-page.component';
+import { TestFormPageComponent } from './features/tests/test-form-page.component';
 import { roleGuard } from './core/auth/role.guard';
 import { TagManagementPageComponent } from './features/tags/tag-management-page.component';
 import { ATTEMPT_DETAIL_PATH } from './features/attempts/attempt-routes';
@@ -25,6 +26,8 @@ export const routes: Routes = [
 
       // Daniel — tests, etiquetas y rendimiento por etiqueta.
       { path: 'tests', component: TestCatalogPageComponent },
+      { path: 'tests/new', component: TestFormPageComponent },
+      { path: 'tests/:testId/edit', component: TestFormPageComponent },
       { path: 'tags', component: TagManagementPageComponent, canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
 
       // Miguel Ángel — preguntas y precisión.
@@ -72,6 +75,7 @@ export const routes: Routes = [
       {
         // Mismo enlace que ya usa el botón «Realizar test» del catálogo (#9): /tests/:id/attempt
         path: 'tests/:testId/attempt',
+        data: { examMode: true },
         loadComponent: () =>
           import('./features/attempts/pages/take-exam-page.component').then((m) => m.TakeExamPageComponent),
       },

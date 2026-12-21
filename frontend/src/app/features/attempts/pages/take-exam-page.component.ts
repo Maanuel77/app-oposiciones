@@ -1,9 +1,10 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { attemptDetailLink } from '../attempt-routes';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AttemptResultDetail, QuestionExam, SubmitAttemptRequest } from '../models/attempt.model';
 import { AttemptService } from '../services/attempt.service';
+import { ExamViewState } from '../services/exam-view-state';
+import { ExamResultComponent } from './exam-result.component';
 
 /**
  * Realización de un examen (issue #17). Formulario reactivo dinámico: una entrada por pregunta,
@@ -13,8 +14,11 @@ import { AttemptService } from '../services/attempt.service';
 @Component({
   selector: 'app-take-exam-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, ExamResultComponent],
   template: `
+    @if (!result()) {
+      <header class="exam-topbar"><button type="button" class="exit-button" (click)="exit()">← Salir</button><h1>Examen</h1></header>
+    }
     @if (loading()) {
       <p class="state" role="status">Cargando examen…</p>
     } @else if (loadError()) {
@@ -22,12 +26,7 @@ import { AttemptService } from '../services/attempt.service';
     } @else if (questions().length === 0) {
       <p class="state" role="status">Este test no tiene preguntas.</p>
     } @else if (result(); as r) {
-      <section class="result" aria-live="polite">
-        <h1>Examen entregado</h1>
-        <p class="grade">{{ r.notaSobreDiez }} / 10</p>
-        <p>{{ r.puntuacionObtenida }} de {{ r.puntuacionMaxima }} puntos · {{ r.tiempoEmpleadoSegundos }} s</p>
-        <p><a class="detail-link" [routerLink]="detailLink(r.id)">Ver corrección detallada</a></p>
-      </section>
+      <app-exam-result [result]="r" (repeat)="restart()" />
     } @else {
       <form [formGroup]="form" (ngSubmit)="askConfirmation()" class="exam">
         <nav class="index" aria-label="Índice de preguntas">
@@ -64,9 +63,12 @@ import { AttemptService } from '../services/attempt.service';
         </fieldset>
 
         <div class="actions">
-          <button type="button" (click)="go(current() - 1)" [disabled]="current() === 0">Anterior</button>
-          <button type="button" (click)="go(current() + 1)" [disabled]="current() === questions().length - 1">Siguiente</button>
-          <button type="submit" class="primary" [disabled]="submitting()">Entregar examen</button>
+          <button type="button" class="previous" (click)="go(current() - 1)" [disabled]="current() === 0">← Anterior</button>
+          @if (current() === questions().length - 1) {
+            <button type="submit" class="primary" [disabled]="submitting()">Entregar examen</button>
+          } @else {
+            <button type="button" class="primary" (click)="go(current() + 1)">Siguiente →</button>
+          }
         </div>
 
         @if (confirming()) {
@@ -89,6 +91,10 @@ import { AttemptService } from '../services/attempt.service';
   `,
   styles: `
     :host { display: block; max-width: 48rem; margin: 0 auto; padding: 1.5rem 1rem; }
+    .exam-topbar { display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; color:#123d32; }
+    .exam-topbar h1 { margin:0; font-size:1.4rem; }
+    .exit-button,.actions button { padding:.7rem 1rem; border:1px solid #cbdad2; border-radius:.65rem; background:white; color:#315d4d; font-weight:650; }
+    .actions button.primary { color:white; background:#006142; border-color:#006142; }
     .state { text-align: center; color: #59677a; } .state.error { color: #b02a37; }
     .index { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.25rem; }
     .index button { width: 2.4rem; height: 2.4rem; border: 1px solid #c9d2de; border-radius: .5rem; background: #fff; }
@@ -107,6 +113,8 @@ export class TakeExamPageComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly attempts = inject(AttemptService);
+  private readonly router = inject(Router);
+  private readonly examView = inject(ExamViewState);
 
   private testId = 0;
   private startedAt = Date.now();
@@ -149,11 +157,6 @@ export class TakeExamPageComponent implements OnInit {
     });
   }
 
-  /** Enlace a la corrección del intento recién entregado (#18). */
-  detailLink(attemptId: number): (string | number)[] {
-    return attemptDetailLink(attemptId);
-  }
-
   radio(index: number): FormControl<number | null> {
     return this.answers.at(index) as FormControl<number | null>;
   }
@@ -167,10 +170,29 @@ export class TakeExamPageComponent implements OnInit {
   }
 
   go(index: number): void {
-    if (index >= 0 && index < this.questions().length) this.current.set(index);
+    if (index >= 0 && index < this.questions().length) {
+      this.current.set(index);
+      this.confirming.set(false);
+    }
+  }
+
+  exit(): void {
+    if (this.answeredCount() && !window.confirm('¿Salir del examen? Se perderán las respuestas sin entregar.')) return;
+    void this.router.navigate(['/tests']);
+  }
+
+  restart(): void {
+    this.examView.completed.set(false);
+    this.result.set(null);
+    this.current.set(0);
+    this.confirming.set(false);
+    this.startedAt = Date.now();
+    this.form.reset();
+    this.refreshAnswered();
   }
 
   askConfirmation(): void {
+    if (this.current() !== this.questions().length - 1) return;
     this.refreshAnswered();
     this.confirming.set(true);
   }
@@ -181,6 +203,7 @@ export class TakeExamPageComponent implements OnInit {
     this.attempts.submit(this.testId, this.buildRequest()).subscribe({
       next: (result) => {
         this.result.set(result);
+        this.examView.completed.set(true);
         this.submitting.set(false);
       },
       // El interceptor compartido ya muestra el Problem Details; aquí solo se libera el formulario.

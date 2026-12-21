@@ -78,10 +78,9 @@ class QuestionsSeedDevTest {
     }
 
     @org.junit.jupiter.api.Test
-    void elSeedDeLa3NoAnadeUsuariosNiEtiquetas() {
+    void elTestDeLa3NoTieneEtiquetas() {
         assertEquals(3, count("select count(*) from users"), "solo los usuarios del bloque 1");
-        assertEquals(0, count("select count(*) from etiquetas"));
-        assertEquals(0, count("select count(*) from tests_etiquetas"));
+        assertEquals(0, count("select count(*) from tests_etiquetas te join test t on t.id = te.test_id where t.nombre = ?", NOMBRE_TEST));
     }
 
     @org.junit.jupiter.api.Test
@@ -89,6 +88,8 @@ class QuestionsSeedDevTest {
         long tests = count("select count(*) from test");
         long preguntas = count("select count(*) from pregunta");
         long respuestas = count("select count(*) from respuesta");
+        long etiquetas = count("select count(*) from etiquetas");
+        long enlaces = count("select count(*) from tests_etiquetas");
 
         for (int i = 0; i < 2; i++) {
             String sql = new String(new ClassPathResource("data.sql").getInputStream().readAllBytes(), StandardCharsets.UTF_8);
@@ -103,6 +104,8 @@ class QuestionsSeedDevTest {
         assertEquals(tests, count("select count(*) from test"));
         assertEquals(preguntas, count("select count(*) from pregunta"));
         assertEquals(respuestas, count("select count(*) from respuesta"));
+        assertEquals(etiquetas, count("select count(*) from etiquetas"));
+        assertEquals(enlaces, count("select count(*) from tests_etiquetas"));
     }
 
     @org.junit.jupiter.api.Test

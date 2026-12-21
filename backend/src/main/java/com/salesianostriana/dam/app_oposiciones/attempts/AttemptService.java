@@ -16,6 +16,9 @@ import com.salesianostriana.dam.app_oposiciones.questions.Respuesta;
 import com.salesianostriana.dam.app_oposiciones.repository.PreguntaRepository;
 import com.salesianostriana.dam.app_oposiciones.tests.Test;
 import com.salesianostriana.dam.app_oposiciones.tests.TestRepository;
+import com.salesianostriana.dam.app_oposiciones.tests.TestVersion;
+import com.salesianostriana.dam.app_oposiciones.tests.TestVersionRepository;
+import com.salesianostriana.dam.app_oposiciones.tests.TestUnavailableException;
 import com.salesianostriana.dam.app_oposiciones.users.Usuario;
 import com.salesianostriana.dam.app_oposiciones.users.UsuarioRepository;
 
@@ -26,9 +29,9 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -46,23 +49,26 @@ public class AttemptService {
     private final TestRepository tests;
     private final PreguntaRepository preguntas;
     private final RealizacionTestRepository realizaciones;
+    private final TestVersionRepository versiones;
 
     public AttemptService(UsuarioRepository usuarios,
                           TestRepository tests,
                           PreguntaRepository preguntas,
-                          RealizacionTestRepository realizaciones) {
+                          RealizacionTestRepository realizaciones,
+                          TestVersionRepository versiones) {
         this.usuarios = usuarios;
         this.tests = tests;
         this.preguntas = preguntas;
         this.realizaciones = realizaciones;
+        this.versiones = versiones;
     }
 
     @Transactional
     public AttemptResultDetailDto submit(Long testId, String emailUsuario, SubmitAttemptRequestDto request) {
         Usuario usuario = usuarios.findByEmail(emailUsuario)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no encontrado"));
-        Test test = tests.findById(testId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Test no encontrado"));
+        Test test = tests.findByIdAndActivoTrue(testId)
+                .orElseThrow(() -> new TestUnavailableException(testId));
 
         // Una sola consulta: preguntas vigentes del test con sus opciones (@EntityGraph del repositorio de #13).
         // Mismas preguntas que sirve GET .../questions/exam: se corrige solo lo que el alumno pudo ver.
@@ -86,7 +92,11 @@ public class AttemptService {
         Map<Long, CorreccionPregunta> porPregunta = resultado.preguntas().stream()
                 .collect(Collectors.toMap(CorreccionPregunta::preguntaId, Function.identity()));
 
-        RealizacionTest intento = new RealizacionTest(usuario, test, request.tiempoEmpleadoSegundos(),
+        TestVersion version = versiones.findByTest_IdAndNumero(testId, test.getVersionActual())
+                .orElseGet(() -> versiones.saveAndFlush(new TestVersion(test, test.getVersionActual(),
+                        test.getNombre(), test.getDescripcion(), test.getTiempoLimiteMinutos(),
+                        new java.util.ArrayList<>(test.getEtiquetas()))));
+        RealizacionTest intento = new RealizacionTest(usuario, test, version, request.tiempoEmpleadoSegundos(),
                 resultado.puntuacionObtenida(), resultado.puntuacionMaxima(), resultado.notaSobreDiez());
         for (Pregunta p : delTest) {
             CorreccionPregunta c = porPregunta.get(p.getId());
@@ -135,7 +145,7 @@ public class AttemptService {
         return new AttemptResultDetailDto(
                 intento.getId(),
                 intento.getTest().getId(),
-                intento.getTest().getNombre(),
+                intento.getVersion() == null ? intento.getTest().getNombre() : intento.getVersion().getNombre(),
                 intento.getFechaRealizacion(),
                 intento.getTiempoEmpleadoSegundos(),
                 intento.getPuntuacionObtenida(),
@@ -161,7 +171,7 @@ public class AttemptService {
         return new AttemptResultDetailDto(
                 intento.getId(),
                 intento.getTest().getId(),
-                intento.getTest().getNombre(),
+                intento.getVersion() == null ? intento.getTest().getNombre() : intento.getVersion().getNombre(),
                 intento.getFechaRealizacion(),
                 intento.getTiempoEmpleadoSegundos(),
                 intento.getPuntuacionObtenida(),

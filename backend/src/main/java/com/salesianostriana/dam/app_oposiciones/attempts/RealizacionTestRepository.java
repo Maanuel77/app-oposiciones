@@ -18,12 +18,18 @@ import org.springframework.data.repository.query.Param;
  * persistencia. El número de consultas es constante, sea cual sea el número de preguntas (sin N+1).
  */
 public interface RealizacionTestRepository extends JpaRepository<RealizacionTest, Long> {
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"version", "version.etiquetas"})
+    java.util.Optional<RealizacionTest> findWithVersionById(Long id);
+
+    boolean existsByTest_Id(Long testId);
+
+    java.util.List<RealizacionTest> findAllByTest_IdAndVersionIsNull(Long testId);
 
     /**
      * Paso 1: el intento con su test, su usuario, una selección por pregunta y la pregunta de cada selección.
      * La única colección es {@code respuestasSeleccionadas}.
      */
-    @EntityGraph(attributePaths = {"test", "usuario", "respuestasSeleccionadas", "respuestasSeleccionadas.pregunta"})
+    @EntityGraph(attributePaths = {"test", "usuario", "version", "respuestasSeleccionadas", "respuestasSeleccionadas.pregunta"})
     @Query("select r from RealizacionTest r where r.id = :id")
     Optional<RealizacionTest> findDetalleById(@Param("id") Long id);
 

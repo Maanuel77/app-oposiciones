@@ -80,6 +80,7 @@ describe('TakeExamPageComponent', () => {
   it('una pregunta sin contestar se envía con lista vacía y la confirmación lo avisa', async () => {
     await create();
     fixture.componentInstance.radio(0).setValue(10);
+    fixture.componentInstance.go(1);
     fixture.componentInstance.askConfirmation();
     fixture.detectChanges();
 
@@ -89,6 +90,7 @@ describe('TakeExamPageComponent', () => {
 
   it('no envía nada hasta confirmar y, al confirmar, hace POST y muestra el resultado del servidor', async () => {
     await create();
+    fixture.componentInstance.go(1);
     fixture.componentInstance.askConfirmation();
     fixture.detectChanges();
     httpTesting.expectNone(attemptUrl);
@@ -100,8 +102,8 @@ describe('TakeExamPageComponent', () => {
       tiempoEmpleadoSegundos: 5, puntuacionObtenida: 2.25, puntuacionMaxima: 3.75, notaSobreDiez: 6, preguntas: [] });
     fixture.detectChanges();
 
-    expect(el().textContent).toContain('6 / 10');
-    expect(el().textContent).toContain('2.25 de 3.75');
+    expect(el().textContent).toContain('6,00 / 10');
+    expect(el().textContent).toContain('2,25 / 3,75');
     // Enlace a la corrección detallada del intento recién creado (#18)
     expect(el().querySelector('a.detail-link')?.getAttribute('href')).toBe('/attempts/1');
   });

@@ -58,8 +58,7 @@ class QuestionsSeedDevTest {
         Long testId = testId();
 
         assertEquals(4, count("select count(*) from test_pregunta where test_id = ?", testId));
-        assertEquals(4, count("select count(*) from pregunta"), "no debe haber preguntas fuera del test de ejemplo");
-        assertEquals(16, count("select count(*) from respuesta"));
+        assertEquals(16, count("select count(*) from respuesta r join test_pregunta a on a.pregunta_id = r.pregunta_id where a.test_id = ?", testId));
 
         List<Map<String, Object>> filas = jdbc.queryForList(
                 "select a.puntuacion as puntuacion, "

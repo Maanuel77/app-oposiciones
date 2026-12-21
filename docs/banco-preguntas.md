@@ -14,6 +14,7 @@ Las preguntas se guardan independientemente del test. `test_pregunta` conserva l
 El proyecto utiliza Hibernate `ddl-auto`. Para PostgreSQL existente, preparar una copia de seguridad, detener la API y revisar y ejecutar una sola vez `docs/migrations/2026-12-21-banco-preguntas-postgresql.sql` antes de iniciar la nueva versión. La migración se detiene si encuentra preguntas cuyo test carece de propietario. Esas filas requieren una asignación válida previa. No se ha ejecutado la migración sobre una base de producción.
 
 En desarrollo, la base H2 temporal se reconstruye con `data.sql`.
+El perfil dev carga además `data-practica.sql` con cinco tests de diez preguntas sobre ofimática, programación, bases de datos, hardware y sistemas operativos. Cada test suma 13 puntos.
 
 ## Comprobación manual
 

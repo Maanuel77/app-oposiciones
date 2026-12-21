@@ -69,8 +69,8 @@ class AttemptsSeedDevTest {
         assertEquals(43, count("select count(*) from respuesta_seleccionada_respuesta"));
         assertEquals(3, count("select count(*) from users"), "el bloque 4 no añade usuarios");
         assertEquals(1, count("select count(*) from test where nombre = ?", NOMBRE_TEST), "el test del bloque 3 existe");
-        assertEquals(4, count("select count(*) from pregunta"));
-        assertEquals(16, count("select count(*) from respuesta"));
+        assertEquals(4, count("select count(*) from test_pregunta where test_id = (select id from test where nombre = ?)", NOMBRE_TEST));
+        assertEquals(16, count("select count(*) from respuesta r join test_pregunta a on a.pregunta_id = r.pregunta_id where a.test_id = (select id from test where nombre = ?)", NOMBRE_TEST));
     }
 
     @org.junit.jupiter.api.Test

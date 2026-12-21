@@ -21,7 +21,8 @@ class TestCatalogControllerWebTest {
     @Test
     @WithMockUser
     void catalogReturnsPagedDtoResponse() throws Exception {
-        mockMvc.perform(get("/api/tests").param("page", "0").param("size", "5"))
+        mockMvc.perform(get("/api/tests").param("page", "0").param("size", "5")
+                        .param("texto", "Test de ejemplo: Constitución y Régimen Local"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.content").isArray())

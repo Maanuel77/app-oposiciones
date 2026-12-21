@@ -78,4 +78,25 @@ class TestCatalogJpaTest {
     void missingSummaryThrowsDomainException() {
         assertThrows(TestNotFoundException.class, () -> service.summary(Long.MAX_VALUE));
     }
+
+    @Test
+    @Transactional
+    void countsOnlyCurrentQuestionsAndSortsByName() {
+        var first = new com.salesianostriana.dam.app_oposiciones.tests.Test("Orden JPA A", null, null);
+        var second = new com.salesianostriana.dam.app_oposiciones.tests.Test("Orden JPA B", null, null);
+        entityManager.persist(first);
+        entityManager.persist(second);
+        var old = new Pregunta("Archivada", BigDecimal.TEN, null, first);
+        old.archivar();
+        entityManager.persist(old);
+        entityManager.persist(new Pregunta("Actual", BigDecimal.ONE, null, first));
+        entityManager.flush();
+        entityManager.clear();
+
+        var page = service.catalog("Orden JPA", List.of(), PageRequest.of(0, 10,
+                org.springframework.data.domain.Sort.by("nombre").ascending()));
+        assertEquals("Orden JPA A", page.getContent().getFirst().nombre());
+        assertEquals(1, page.getContent().getFirst().numeroPreguntas());
+        assertEquals(1, service.summary(first.getId()).numeroPreguntas());
+    }
 }

@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 import { ToastService } from '../../core/services/toast.service';
 import { SaveTagRequestDto, TagDto } from './tag.model';
@@ -24,6 +25,10 @@ import { TagService } from './tag.service';
         <section class="table-card" aria-label="Etiquetas existentes">
           @if (loading()) {
             <p class="state-message" role="status">Cargando etiquetas…</p>
+          } @else if (loadFailed()) {
+            <div class="state-message" role="alert">No se pudieron cargar las etiquetas.
+              <button class="secondary-button" type="button" (click)="loadTags()">Reintentar</button>
+            </div>
           } @else if (tags().length === 0) {
             <p class="state-message">Todavía no hay etiquetas. Crea la primera.</p>
           } @else {
@@ -59,6 +64,8 @@ import { TagService } from './tag.service';
               <small class="field-error">El nombre no puede contener solo espacios.</small>
             } @else if (form.controls.nombre.touched && form.controls.nombre.hasError('maxlength')) {
               <small class="field-error">El nombre no puede superar los 50 caracteres.</small>
+            } @else if (form.controls.nombre.hasError('duplicate')) {
+              <small class="field-error">Ya existe una etiqueta con ese nombre.</small>
             }
 
             <label for="tag-color">Color hexadecimal</label>
@@ -162,6 +169,7 @@ export class TagManagementPageComponent implements OnInit {
 
   readonly tags = signal<TagDto[]>([]);
   readonly loading = signal(true);
+  readonly loadFailed = signal(false);
   readonly saving = signal(false);
   readonly deleting = signal(false);
   readonly pendingDelete = signal<TagDto | null>(null);
@@ -213,7 +221,9 @@ export class TagManagementPageComponent implements OnInit {
         this.startCreate();
         this.loadTags();
       },
-      error: () => undefined,
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 409) this.form.controls.nombre.setErrors({ duplicate: true });
+      },
     });
   }
 
@@ -231,11 +241,12 @@ export class TagManagementPageComponent implements OnInit {
     });
   }
 
-  private loadTags(): void {
+  loadTags(): void {
     this.loading.set(true);
+    this.loadFailed.set(false);
     this.service.findAll().pipe(finalize(() => this.loading.set(false))).subscribe({
       next: (tags) => this.tags.set(tags),
-      error: () => undefined,
+      error: () => this.loadFailed.set(true),
     });
   }
 }

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { ToastService } from '../../core/services/toast.service';
 import { TagDto } from './tag.model';
 import { TagService } from './tag.service';
@@ -70,5 +70,15 @@ describe('TagManagementPageComponent', () => {
     component.form.controls.nombre.setValue('Constitución y leyes');
     component.save();
     expect(service.update).toHaveBeenCalledWith(8, { nombre: 'Constitución y leyes', color: '#4F46E5' });
+  });
+
+  it('offers a retry when loading fails', () => {
+    service.findAll.mockReturnValueOnce(throwError(() => new Error('Sin conexión')));
+    component.loadTags();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Reintentar');
+    component.loadTags();
+    fixture.detectChanges();
+    expect(component.loadFailed()).toBe(false);
   });
 });

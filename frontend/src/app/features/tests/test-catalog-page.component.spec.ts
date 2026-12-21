@@ -5,24 +5,29 @@ import { environment } from '../../../environments/environment';
 import { TestCatalogPageComponent } from './test-catalog-page.component';
 import { TestCatalogPage } from './test-catalog.model';
 import { TestCatalogService } from './test-catalog.service';
+import { TagService } from '../tags/tag.service';
 
 describe('TestCatalogPageComponent', () => {
   const result: TestCatalogPage = {
     content: [{
       id: 8, nombre: 'Constitución', descripcion: null, tiempoLimiteMinutos: 30,
       etiquetas: [{ id: 2, nombre: 'Derecho', color: '#006142' }],
-      numeroPreguntas: 20, creadorId: 4, creadorNombre: 'Lucía',
+      numeroPreguntas: 20, creadorId: 4, creadorNombre: 'Lucía', activo: true,
     }],
     page: { number: 0, size: 10, totalElements: 11, totalPages: 2 },
   };
   const catalog = vi.fn(() => of(result));
+  const removeTest = vi.fn(() => of(void 0));
 
   beforeEach(() => {
     localStorage.removeItem(environment.userStorageKey);
     catalog.mockClear();
+    removeTest.mockClear();
     TestBed.configureTestingModule({
       imports: [TestCatalogPageComponent],
-      providers: [provideRouter([]), { provide: TestCatalogService, useValue: { catalog } }],
+      providers: [provideRouter([]), { provide: TestCatalogService, useValue: { catalog, managedCatalog: catalog, delete: removeTest,
+        managementInfo: () => of({ intentos: 0 }) } },
+        { provide: TagService, useValue: { findAll: () => of([...result.content[0].etiquetas, { id: 3, nombre: 'Hacienda', color: '#123456' }]) } }],
     });
   });
 
@@ -57,5 +62,28 @@ describe('TestCatalogPageComponent', () => {
     admin.detectChanges();
     expect(admin.nativeElement.querySelector('.manage-actions')?.textContent).toContain('Preguntas');
     expect(admin.nativeElement.querySelector('.create-link')).not.toBeNull();
+  });
+
+  it('shows tags outside the current page and requests the chosen sort', () => {
+    const fixture = TestBed.createComponent(TestCatalogPageComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.availableTags().map(tag => tag.id)).toContain(3);
+    fixture.componentInstance.changeSort('name');
+    expect(catalog).toHaveBeenLastCalledWith('', [], 0, undefined, 'name');
+  });
+
+  it('requires confirmation before deleting an owned test', () => {
+    localStorage.setItem(environment.userStorageKey, JSON.stringify({ id: 4, nombre: 'Lucía', rol: 'USER' }));
+    const fixture = TestBed.createComponent(TestCatalogPageComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    root.querySelector<HTMLButtonElement>('.delete-action')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('[role="alertdialog"]')?.textContent).toContain('no se puede deshacer');
+    expect(removeTest).not.toHaveBeenCalled();
+    root.querySelector<HTMLButtonElement>('.confirm-delete')!.click();
+    expect(removeTest).toHaveBeenCalledWith(8);
+    fixture.detectChanges();
+    expect(root.querySelector('[role="alertdialog"]')).toBeNull();
   });
 });

@@ -68,7 +68,7 @@ class AttemptsSeedDevTest {
         assertEquals(32, count("select count(*) from respuesta_seleccionada"), "8 intentos x 4 preguntas");
         assertEquals(43, count("select count(*) from respuesta_seleccionada_respuesta"));
         assertEquals(3, count("select count(*) from users"), "el bloque 4 no añade usuarios");
-        assertEquals(1, count("select count(*) from test"), "ni tests");
+        assertEquals(1, count("select count(*) from test where nombre = ?", NOMBRE_TEST), "el test del bloque 3 existe");
         assertEquals(4, count("select count(*) from pregunta"));
         assertEquals(16, count("select count(*) from respuesta"));
     }
@@ -154,6 +154,7 @@ class AttemptsSeedDevTest {
         long intentos = count("select count(*) from realizacion_test");
         long selecciones = count("select count(*) from respuesta_seleccionada");
         long opciones = count("select count(*) from respuesta_seleccionada_respuesta");
+        long tests = count("select count(*) from test");
         long maxId = count("select max(id) from realizacion_test");
 
         for (int i = 0; i < 2; i++) {
@@ -169,6 +170,7 @@ class AttemptsSeedDevTest {
         assertEquals(intentos, count("select count(*) from realizacion_test"));
         assertEquals(selecciones, count("select count(*) from respuesta_seleccionada"));
         assertEquals(opciones, count("select count(*) from respuesta_seleccionada_respuesta"));
+        assertEquals(tests, count("select count(*) from test"), "el bloque 4 no añade tests");
         assertEquals(maxId, count("select max(id) from realizacion_test"), "no se ha insertado ni borrado ninguna fila");
     }
 

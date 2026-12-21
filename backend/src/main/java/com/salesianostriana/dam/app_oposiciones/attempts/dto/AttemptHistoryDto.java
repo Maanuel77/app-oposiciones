@@ -34,7 +34,7 @@ public record AttemptHistoryDto(
         return new AttemptHistoryDto(
                 intento.getId(),
                 intento.getTest().getId(),
-                intento.getTest().getNombre(),
+                testName(intento),
                 tags(intento),
                 intento.getFechaRealizacion(),
                 intento.getTiempoEmpleadoSegundos(),
@@ -44,9 +44,18 @@ public record AttemptHistoryDto(
     }
 
     static List<TagDto> tags(RealizacionTest intento) {
+        if (intento.getVersion() != null) {
+            return intento.getVersion().getEtiquetas().stream()
+                    .map(tag -> new TagDto(tag.getId(), tag.getNombre(), tag.getColor()))
+                    .sorted(Comparator.comparing(TagDto::nombre, String.CASE_INSENSITIVE_ORDER)).toList();
+        }
         return intento.getTest().getEtiquetas().stream()
                 .sorted(Comparator.comparing(Etiqueta::getNombre, String.CASE_INSENSITIVE_ORDER))
                 .map(TagDto::from)
                 .toList();
+    }
+
+    static String testName(RealizacionTest intento) {
+        return intento.getVersion() == null ? intento.getTest().getNombre() : intento.getVersion().getNombre();
     }
 }

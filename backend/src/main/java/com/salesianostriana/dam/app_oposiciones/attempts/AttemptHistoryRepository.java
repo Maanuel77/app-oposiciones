@@ -43,7 +43,7 @@ public interface AttemptHistoryRepository extends Repository<RealizacionTest, Lo
             @Param("filtrarNotaMax") boolean filtrarNotaMax, @Param("notaMax") BigDecimal notaMax,
             Pageable pageable);
 
-    @EntityGraph(attributePaths = {"test", "test.etiquetas", "usuario"})
+    @EntityGraph(attributePaths = {"test", "test.etiquetas", "usuario", "version"})
     @Query("select distinct r from RealizacionTest r where r.id in :ids")
     List<RealizacionTest> findHistoryWithRelations(@Param("ids") List<Long> ids);
 }

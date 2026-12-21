@@ -30,7 +30,7 @@ public record AttemptHistoryAdminDto(
         return new AttemptHistoryAdminDto(
                 intento.getId(),
                 intento.getTest().getId(),
-                intento.getTest().getNombre(),
+                AttemptHistoryDto.testName(intento),
                 AttemptHistoryDto.tags(intento),
                 intento.getFechaRealizacion(),
                 intento.getTiempoEmpleadoSegundos(),

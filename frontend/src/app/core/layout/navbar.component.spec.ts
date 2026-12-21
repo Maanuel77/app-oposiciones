@@ -19,7 +19,7 @@ describe('NavbarComponent', () => {
       fixture.nativeElement.querySelectorAll('nav a') as NodeListOf<HTMLAnchorElement>,
       (link) => link.textContent?.trim(),
     );
-    expect(links).toEqual(['Catálogo', 'Mis intentos', 'Estadísticas']);
+    expect(links).toEqual(['Catálogo', 'Mis tests', 'Mis intentos', 'Estadísticas']);
   });
 
   it('displays the current user name and initials when available', () => {

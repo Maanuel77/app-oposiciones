@@ -8,6 +8,7 @@ import com.salesianostriana.dam.app_oposiciones.questions.Pregunta;
 import com.salesianostriana.dam.app_oposiciones.tags.entity.Etiqueta;
 import com.salesianostriana.dam.app_oposiciones.users.Usuario;
 import jakarta.persistence.Column;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -19,7 +20,6 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import org.hibernate.annotations.SQLRestriction;
 
 /**
  * Metadatos de un test y sus asociaciones con las entidades de #1 y #3.
@@ -43,6 +43,9 @@ public class Test {
     @Column(nullable = false)
     private boolean activo = true;
 
+    @Column(name = "version_actual", nullable = false, columnDefinition = "integer default 1")
+    private int versionActual = 1;
+
     @Column(nullable = false, updatable = false)
     private Instant fechaCreacion = Instant.now();
 
@@ -57,9 +60,11 @@ public class Test {
             inverseJoinColumns = @JoinColumn(name = "etiqueta_id"))
     private Set<Etiqueta> etiquetas = new LinkedHashSet<>();
 
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "test")
-    @SQLRestriction("archivada = false")
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "test", cascade = CascadeType.REMOVE)
     private Set<Pregunta> preguntas = new LinkedHashSet<>();
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "test", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<TestVersion> versiones = new LinkedHashSet<>();
 
     protected Test() {
     }
@@ -100,6 +105,18 @@ public class Test {
 
     public boolean isActivo() {
         return activo;
+    }
+
+    public int getVersionActual() {
+        return versionActual;
+    }
+
+    public void setVersionActual(int versionActual) {
+        this.versionActual = versionActual;
+    }
+
+    public Set<TestVersion> getVersiones() {
+        return versiones;
     }
 
     public void setActivo(boolean activo) {

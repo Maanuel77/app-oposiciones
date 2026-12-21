@@ -1,0 +1,83 @@
+<section class="review" aria-labelledby="review-title">
+  <div class="review-heading">
+    <a routerLink="/tests">← Catálogo</a>
+    <h1 id="review-title">Corrección del test</h1>
+  </div>
+
+  <div class="summary" aria-live="polite">
+    <div class="score">
+      <span class="eyebrow">Tu nota</span>
+      <div class="grade">{{ grade(result().notaSobreDiez) }} <small>/ 10</small></div>
+      <span class="verdict">{{ result().notaSobreDiez >= 5 ? '✓ Aprobado' : 'Suspenso' }} · mínimo 5</span>
+      <strong>{{ result().testNombre }}</strong>
+      <span class="date">Entregado el {{ date(result().fechaRealizacion) }}</span>
+    </div>
+    <div class="summary-body">
+      <div class="metrics">
+        <div><span>Puntos</span><strong>{{ number(result().puntuacionObtenida) }} / {{ number(result().puntuacionMaxima) }}</strong></div>
+        <div><span>Tiempo</span><strong>{{ duration(result().tiempoEmpleadoSegundos) }}</strong></div>
+        <div><span>Preguntas</span><strong>{{ counts().all }}</strong></div>
+      </div>
+      <p class="percentage">{{ number(percentage(), 1) }} % de los puntos</p>
+      <div class="distribution" aria-label="Distribución de preguntas">
+        @if (counts().all) {
+          <span class="correct" [style.flex-grow]="counts().correct"></span>
+          <span class="incorrect" [style.flex-grow]="counts().incorrect"></span>
+          <span class="blank" [style.flex-grow]="counts().blank"></span>
+        }
+      </div>
+      <div class="legend">
+        <span><i class="correct"></i>{{ counts().correct }} aciertos</span>
+        <span><i class="incorrect"></i>{{ counts().incorrect }} fallos</span>
+        <span><i class="blank"></i>{{ counts().blank }} en blanco</span>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" (click)="repeat.emit()">↻ Repetir test</button>
+        <a class="secondary detail-link" [routerLink]="detailLink(result().id)">Ver corrección detallada</a>
+        <a class="secondary" routerLink="/tests">Volver al catálogo</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="review-toolbar">
+    <h2>Revisión pregunta a pregunta</h2>
+    <div class="filters" aria-label="Filtrar preguntas">
+      @for (item of filters; track item.id) {
+        <button type="button" [class.selected]="filter() === item.id"
+          [attr.aria-pressed]="filter() === item.id" (click)="filter.set(item.id)">
+          {{ item.label }} {{ counts()[item.id] }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @for (entry of visibleQuestions(); track entry.question.preguntaId) {
+    @let q = entry.question;
+    @let state = status(q);
+    <article class="question-card" [class.correct]="state === 'correct'" [class.incorrect]="state === 'incorrect'" [class.blank]="state === 'blank'">
+      <div class="question-meta">
+        <span class="badge">{{ state === 'correct' ? '✓ Acierto' : state === 'incorrect' ? '✕ Fallo' : '– En blanco' }}</span>
+        <span>Pregunta {{ entry.number }}</span>
+        <strong>{{ number(q.puntosObtenidos) }} / {{ number(q.puntuacion) }} pts</strong>
+      </div>
+      <h3>{{ q.enunciado }}</h3>
+      <div class="answers">
+        @for (answer of q.respuestas; track answer.id; let i = $index) {
+          <div class="answer" [class.right]="answer.esCorrecta" [class.wrong]="answer.seleccionada && !answer.esCorrecta">
+            <span class="letter">{{ 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i] || (i + 1) }}</span>
+            <span class="answer-text">{{ answer.texto }}</span>
+            @if (answer.seleccionada) { <small>Tu respuesta</small> }
+            @if (answer.esCorrecta) { <small>Correcta</small> }
+            @else if (answer.seleccionada) { <small>Incorrecta</small> }
+          </div>
+        }
+      </div>
+      @if (state === 'blank') { <p class="unanswered">No marcaste ninguna opción.</p> }
+      @if (q.explicacion) {
+        <div class="explanation"><strong>Explicación</strong><p>{{ q.explicacion }}</p></div>
+      }
+    </article>
+  } @empty {
+    <p class="empty">No hay preguntas en esta categoría.</p>
+  }
+</section>

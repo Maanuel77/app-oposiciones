@@ -18,7 +18,70 @@ VALUES ('Javier Opositor', 'javier@opos.es', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQ
 INSERT INTO users (nombre, email, password_hash, rol, activo, fecha_registro)
 VALUES ('Laura Alumna', 'laura@opos.es', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'USER', true, CURRENT_TIMESTAMP);
 
--- 2. ETIQUETAS Y TESTS
+-- 2. ETIQUETAS Y TESTS (Daniel)
+-- Etiquetas y tests de ejemplo del bloque de Daniel. Las referencias se resuelven
+-- por nombre, no por IDs generados, para mantener el bloque idempotente.
+INSERT INTO etiquetas (nombre, color)
+SELECT 'Fácil', '#2E7D32'
+WHERE NOT EXISTS (SELECT 1 FROM etiquetas WHERE nombre = 'Fácil');
+
+INSERT INTO etiquetas (nombre, color)
+SELECT 'Medio', '#C28A21'
+WHERE NOT EXISTS (SELECT 1 FROM etiquetas WHERE nombre = 'Medio');
+
+INSERT INTO etiquetas (nombre, color)
+SELECT 'Difícil', '#C0392B'
+WHERE NOT EXISTS (SELECT 1 FROM etiquetas WHERE nombre = 'Difícil');
+
+INSERT INTO etiquetas (nombre, color)
+SELECT 'Simulacro', '#5B5DAA'
+WHERE NOT EXISTS (SELECT 1 FROM etiquetas WHERE nombre = 'Simulacro');
+
+INSERT INTO etiquetas (nombre, color)
+SELECT 'Constitución', '#3A78A1'
+WHERE NOT EXISTS (SELECT 1 FROM etiquetas WHERE nombre = 'Constitución');
+
+INSERT INTO etiquetas (nombre, color)
+SELECT 'Régimen Local', '#9A7B3A'
+WHERE NOT EXISTS (SELECT 1 FROM etiquetas WHERE nombre = 'Régimen Local');
+
+INSERT INTO etiquetas (nombre, color)
+SELECT 'Función Pública', '#7A5AA6'
+WHERE NOT EXISTS (SELECT 1 FROM etiquetas WHERE nombre = 'Función Pública');
+
+INSERT INTO test (nombre, descripcion, tiempo_limite_minutos, activo, fecha_creacion, usuario_id)
+SELECT 'Junta de Andalucía — Auxiliar Administrativo OEP',
+       'Metadatos de práctica de nivel inicial para completar con preguntas del banco.',
+       30, TRUE, CURRENT_TIMESTAMP, (SELECT id FROM users WHERE email = 'admin@opos.es')
+WHERE NOT EXISTS (SELECT 1 FROM test WHERE nombre = 'Junta de Andalucía — Auxiliar Administrativo OEP');
+
+INSERT INTO test (nombre, descripcion, tiempo_limite_minutos, activo, fecha_creacion, usuario_id)
+SELECT 'Junta de Andalucía — Administrativo C1 Simulacro',
+       'Metadatos de simulacro de nivel intermedio para completar con preguntas del banco.',
+       60, TRUE, CURRENT_TIMESTAMP, (SELECT id FROM users WHERE email = 'admin@opos.es')
+WHERE NOT EXISTS (SELECT 1 FROM test WHERE nombre = 'Junta de Andalucía — Administrativo C1 Simulacro');
+
+INSERT INTO test (nombre, descripcion, tiempo_limite_minutos, activo, fecha_creacion, usuario_id)
+SELECT 'Junta de Andalucía — Función Pública Avanzado',
+       'Metadatos de práctica avanzada para completar con preguntas del banco.',
+       45, TRUE, CURRENT_TIMESTAMP, (SELECT id FROM users WHERE email = 'admin@opos.es')
+WHERE NOT EXISTS (SELECT 1 FROM test WHERE nombre = 'Junta de Andalucía — Función Pública Avanzado');
+
+INSERT INTO tests_etiquetas (test_id, etiqueta_id)
+SELECT t.id, e.id FROM test t CROSS JOIN etiquetas e
+WHERE t.nombre = 'Junta de Andalucía — Auxiliar Administrativo OEP' AND e.nombre IN ('Fácil', 'Constitución')
+  AND NOT EXISTS (SELECT 1 FROM tests_etiquetas te WHERE te.test_id = t.id AND te.etiqueta_id = e.id);
+
+INSERT INTO tests_etiquetas (test_id, etiqueta_id)
+SELECT t.id, e.id FROM test t CROSS JOIN etiquetas e
+WHERE t.nombre = 'Junta de Andalucía — Administrativo C1 Simulacro' AND e.nombre IN ('Medio', 'Simulacro', 'Régimen Local')
+  AND NOT EXISTS (SELECT 1 FROM tests_etiquetas te WHERE te.test_id = t.id AND te.etiqueta_id = e.id);
+
+INSERT INTO tests_etiquetas (test_id, etiqueta_id)
+SELECT t.id, e.id FROM test t CROSS JOIN etiquetas e
+WHERE t.nombre = 'Junta de Andalucía — Función Pública Avanzado' AND e.nombre IN ('Difícil', 'Función Pública')
+  AND NOT EXISTS (SELECT 1 FROM tests_etiquetas te WHERE te.test_id = t.id AND te.etiqueta_id = e.id);
+
 -- 3. PREGUNTAS Y RESPUESTAS
 -- 4. INTENTOS / REALIZACIONES
 

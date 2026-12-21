@@ -6,9 +6,7 @@ import { authGuard } from './core/auth/auth.guard';
 import { TestCatalogPageComponent } from './features/tests/test-catalog-page.component';
 import { roleGuard } from './core/auth/role.guard';
 import { TagManagementPageComponent } from './features/tags/tag-management-page.component';
-
-// Angular fija ngDevMode a false en los builds de producción y el compilador elimina el código muerto.
-declare const ngDevMode: boolean | object;
+import { ATTEMPT_DETAIL_PATH } from './features/attempts/attempt-routes';
 
 export const routes: Routes = [
   // Javier — auth
@@ -42,19 +40,12 @@ export const routes: Routes = [
       },
 
       // Manuel — intentos, corrección, historial y evolución.
-      // Vista previa con datos simulados de la pantalla de corrección (#18, fase 1). Solo en desarrollo:
-      // no debe llegar al bundle de producción (se comprueba en el build).
-      ...(ngDevMode
-        ? [
-            {
-              path: 'dev/attempt-review',
-              loadComponent: () =>
-                import('./features/attempts/dev/attempt-review-preview.component').then(
-                  (m) => m.AttemptReviewPreviewComponent,
-                ),
-            },
-          ]
-        : []),
+      {
+        // Corrección de un intento (#18). El enlace lo usará el historial (#19); la API autoriza (dueño o ADMIN).
+        path: ATTEMPT_DETAIL_PATH,
+        loadComponent: () =>
+          import('./features/attempts/pages/attempt-detail-page.component').then((m) => m.AttemptDetailPageComponent),
+      },
       {
         // Mismo enlace que ya usa el botón «Realizar test» del catálogo (#9): /tests/:id/attempt
         path: 'tests/:testId/attempt',

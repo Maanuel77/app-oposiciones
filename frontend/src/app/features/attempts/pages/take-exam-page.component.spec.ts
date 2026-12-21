@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { QuestionExam } from '../models/attempt.model';
 import { TakeExamPageComponent } from './take-exam-page.component';
@@ -23,6 +23,7 @@ describe('TakeExamPageComponent', () => {
     TestBed.configureTestingModule({
       imports: [TakeExamPageComponent],
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ testId: '7' }) } } },
@@ -101,6 +102,8 @@ describe('TakeExamPageComponent', () => {
 
     expect(el().textContent).toContain('6 / 10');
     expect(el().textContent).toContain('2.25 de 3.75');
+    // Enlace a la corrección detallada del intento recién creado (#18)
+    expect(el().querySelector('a.detail-link')?.getAttribute('href')).toBe('/attempts/1');
   });
 
   it('si el POST falla con 400 el formulario se libera y no se muestra resultado', async () => {

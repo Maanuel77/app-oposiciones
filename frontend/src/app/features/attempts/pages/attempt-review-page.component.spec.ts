@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { AttemptResultDetail } from '../models/attempt-review.model';
+import { AttemptResultDetail } from '../models/attempt.model';
 import { MOCK_ATTEMPT, attemptWithQuestions } from '../testing/attempt-review.mock';
 import { AttemptReviewPageComponent, REVIEW_PAGE_SIZE } from './attempt-review-page.component';
 

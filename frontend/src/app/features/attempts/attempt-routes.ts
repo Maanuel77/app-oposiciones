@@ -1,7 +1,7 @@
 /**
- * Ruta PREVISTA del detalle/corrección de un intento (issue #18). Todavía NO está registrada en app.routes.ts:
- * la registrará la fase 2 junto con el GET /api/attempts/{id}. Existe ya para que el historial (#19) construya
- * el enlace «Ver corrección» sin esperar al endpoint. Hasta la fase 2, seguir ese enlace no encuentra ruta.
+ * Ruta del detalle/corrección de un intento (issue #18). Registrada en app.routes.ts, detrás de `authGuard`;
+ * la API decide quién puede verla (dueño o ADMIN). El historial (#19) construye con `attemptDetailLink` su enlace
+ * «Ver corrección».
  */
 export const ATTEMPT_DETAIL_PATH = 'attempts/:id';
 

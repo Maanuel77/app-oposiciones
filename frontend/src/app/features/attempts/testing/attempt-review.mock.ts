@@ -1,6 +1,6 @@
-// DATOS SIMULADOS (issue #18, fase 1). Solo para pruebas y para la vista previa de desarrollo.
-// No son una respuesta de la API ni deben importarse desde código de producción.
-import { AttemptResultDetail, QuestionResult } from '../models/attempt-review.model';
+// DATOS SIMULADOS (issue #18). Solo para pruebas: no son una respuesta de la API ni deben importarse desde
+// código de producción.
+import { AttemptResultDetail, QuestionResult } from '../models/attempt.model';
 
 /** `respuestas`: [texto, esCorrecta, seleccionada]. La corrección sigue la regla D-01. */
 function question(

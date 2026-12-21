@@ -39,7 +39,8 @@ input,select { min-width:0; }
 button { cursor:pointer; font-size:.82rem; font-weight:650; }
 button:disabled { opacity:.55; cursor:default; }
 button:focus-visible,input:focus-visible,select:focus-visible { outline:2px solid #25764d; outline-offset:2px; }
-.add { color:#fff; background:#17613e; border-color:#17613e; white-space:nowrap; }
+.add { color:#fff; background:#17613e; border-color:#17613e; }
+.bank-list li > button { width:2.2rem; height:2.2rem; padding:0; flex-shrink:0; font-size:1.35rem; line-height:1; }
 .remove { color:#9b3728; border-color:#e4c4bd; }
 .icon { min-width:2rem; }
 nav { justify-content:space-between; flex-wrap:wrap; margin-top:.8rem; font-size:.8rem; color:#53695d; }

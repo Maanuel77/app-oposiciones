@@ -77,7 +77,9 @@
                   <span>{{ q.multirrespuesta ? 'Multirrespuesta' : 'Respuesta única' }}</span></div>
               </div>
               <button type="button" [class.secondary]="contains(q)" [class.add]="!contains(q)"
-                [disabled]="busy() || contains(q)" (click)="add(q)">{{ contains(q) ? 'Añadida' : '+ Añadir' }}</button>
+                [disabled]="busy() || contains(q)" (click)="add(q)"
+                [attr.aria-label]="contains(q) ? 'Pregunta añadida' : 'Añadir pregunta: ' + q.enunciado"
+                [title]="contains(q) ? 'Pregunta añadida' : 'Añadir pregunta'">+</button>
             </li>
           </ul>
           <nav *ngIf="result.page.totalPages > 0" aria-label="Páginas del banco">

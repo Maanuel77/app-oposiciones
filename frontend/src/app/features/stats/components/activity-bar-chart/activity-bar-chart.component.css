@@ -1,12 +1,11 @@
-.activity-card {
-  background-color: #ffffff;
-  border: 1px solid #e6ece9;
-  border-radius: 1rem;
+:host {
+  display: block;
+  color: #123d32;
 }
 
-.activity-title {
-  color: #0b2d23;
-  font-weight: 700;
+.activity-streak {
+  color: #65756e;
+  font-size: 0.86rem;
 }
 
 .activity-select {

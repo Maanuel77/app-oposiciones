@@ -9,7 +9,7 @@
   </header>
 
   <form class="filters" [formGroup]="filters" (submit)="$event.preventDefault()" aria-label="Filtros del historial" novalidate>
-    <label class="field">
+    <label class="field test">
       <span>Test</span>
       <select formControlName="testId" data-testid="filter-test">
         <option [ngValue]="null">Todos los tests</option>
@@ -31,11 +31,11 @@
       <input type="date" formControlName="fechaHasta" data-testid="filter-hasta" />
     </label>
 
-    <label class="field narrow">
+    <label class="field">
       <span>Nota mínima</span>
       <input type="number" min="0" max="10" step="0.1" inputmode="decimal" formControlName="notaMinima" data-testid="filter-nota-min" />
     </label>
-    <label class="field narrow">
+    <label class="field">
       <span>Nota máxima</span>
       <input type="number" min="0" max="10" step="0.1" inputmode="decimal" formControlName="notaMaxima" data-testid="filter-nota-max" />
     </label>
@@ -71,10 +71,11 @@
   @if (!loading() && !error() && pageInfo()) {
     @if (rows().length === 0) {
       <div class="empty" data-testid="empty">
+        <span class="empty-icon" aria-hidden="true">{{ hasActiveFilters() ? '⌕' : '✎' }}</span>
         @if (hasActiveFilters()) {
           <h2>No hay intentos con esos filtros</h2>
           <p>Prueba con otro rango de fechas o de notas, u otro test.</p>
-          <button type="button" class="clear" (click)="clearFilters()">Limpiar filtros</button>
+          <button type="button" class="clear primary" (click)="clearFilters()">Limpiar filtros</button>
         } @else {
           <h2>{{ isAdminView ? 'Todavía no hay intentos' : 'Aún no has hecho ningún test' }}</h2>
           <p>
@@ -108,25 +109,31 @@
           <tbody>
             @for (row of rows(); track row.id) {
               <tr data-testid="row">
-                <td>{{ formatFecha(row.fechaRealizacion) }}</td>
+                <td data-label="Fecha">{{ formatFecha(row.fechaRealizacion) }}</td>
                 @if (isAdminView) {
-                  <td data-testid="alumno">
+                  <td class="wide" data-label="Alumno" data-testid="alumno">
                     @if (alumno(row); as a) {
                       <span class="alumno-name">{{ a.usuarioNombre }}</span>
                       <small class="muted">{{ a.usuarioEmail }}</small>
                     }
                   </td>
                 }
-                <td>
+                <td class="wide test-cell">
                   <span class="test-name">{{ row.testNombre }}</span>
                   @if (row.etiquetas.length) {
                     <small class="muted" data-testid="tags">{{ tagNames(row) }}</small>
                   }
                 </td>
-                <td class="num"><strong>{{ formatNota(row.notaSobreDiez) }}</strong></td>
-                <td class="num">{{ formatPuntos(row.puntuacionObtenida) }} / {{ formatPuntos(row.puntuacionMaxima) }}</td>
-                <td class="num">{{ formatDuracion(row.tiempoEmpleadoSegundos) }}</td>
-                <td class="action">
+                <td class="num" data-label="Nota">
+                  <span class="grade" [class.grade-ko]="!esAprobado(row.notaSobreDiez)">
+                    <span aria-hidden="true">{{ esAprobado(row.notaSobreDiez) ? '✓' : '✕' }}</span>
+                    <strong>{{ formatNota(row.notaSobreDiez) }}</strong>
+                    <small>{{ esAprobado(row.notaSobreDiez) ? 'Aprobado' : 'Suspenso' }}</small>
+                  </span>
+                </td>
+                <td class="num" data-label="Puntos">{{ formatPuntos(row.puntuacionObtenida) }} / {{ formatPuntos(row.puntuacionMaxima) }}</td>
+                <td class="num" data-label="Tiempo">{{ formatDuracion(row.tiempoEmpleadoSegundos) }}</td>
+                <td class="wide action">
                   <a class="view-link" [routerLink]="detailLink(row.id)"
                      [attr.aria-label]="'Ver corrección de ' + row.testNombre + ' del ' + formatFecha(row.fechaRealizacion)">
                     Ver corrección

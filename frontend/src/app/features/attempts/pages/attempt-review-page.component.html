@@ -15,9 +15,9 @@
 
     <div class="stats">
       <dl class="facts">
-        <div><dt>Puntos</dt><dd class="points">{{ points() }}</dd><small>{{ pointsPercent() }} % del máximo</small></div>
-        <div><dt>Tiempo</dt><dd class="time">{{ time() }}</dd><small>invertido</small></div>
-        <div><dt>Preguntas</dt><dd class="total">{{ counts().all }}</dd><small>en este test</small></div>
+        <div class="main-fact"><dt>Puntos</dt><dd class="points">{{ points() }}</dd><small>{{ pointsPercent() }} % del máximo</small></div>
+        <div class="main-fact"><dt>Tiempo</dt><dd class="time">{{ time() }}</dd><small>invertido</small></div>
+        <div class="extra-fact"><dt>Preguntas</dt><dd class="total">{{ counts().all }}</dd><small>en este test</small></div>
       </dl>
 
       <div class="bar" role="img"
@@ -27,8 +27,8 @@
         <span class="seg-blank" [style.width.%]="barWidths().blank"></span>
       </div>
       <ul class="legend">
-        <li class="legend-correct"><span aria-hidden="true">✓</span>&ngsp;<b>{{ counts().correct }}</b> aciertos</li>
-        <li class="legend-wrong"><span aria-hidden="true">✕</span>&ngsp;<b>{{ counts().wrong }}</b> fallos</li>
+        <li class="legend-correct"><span aria-hidden="true">✓</span>&ngsp;<b>{{ counts().correct }}</b> {{ counts().correct === 1 ? 'acierto' : 'aciertos' }}</li>
+        <li class="legend-wrong"><span aria-hidden="true">✕</span>&ngsp;<b>{{ counts().wrong }}</b> {{ counts().wrong === 1 ? 'fallo' : 'fallos' }}</li>
         <li class="legend-blank"><span aria-hidden="true">—</span>&ngsp;<b>{{ counts().blank }}</b> en blanco</li>
       </ul>
 

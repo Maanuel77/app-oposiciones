@@ -8,14 +8,14 @@
     <div class="score">
       <span class="eyebrow">Tu nota</span>
       <div class="grade">{{ grade(result().notaSobreDiez) }} <small>/ 10</small></div>
-      <span class="verdict">{{ result().notaSobreDiez >= 5 ? '✓ Aprobado' : 'Suspenso' }} · mínimo 5</span>
+      <span class="verdict">{{ result().notaSobreDiez >= 5 ? '✓ Aprobado' : '✕ Suspenso' }} · mínimo 5</span>
       <strong>{{ result().testNombre }}</strong>
       <span class="date">Entregado el {{ date(result().fechaRealizacion) }}</span>
     </div>
     <div class="summary-body">
       <div class="metrics">
-        <div><span>Puntos</span><strong>{{ number(result().puntuacionObtenida) }} / {{ number(result().puntuacionMaxima) }}</strong></div>
-        <div><span>Tiempo</span><strong>{{ duration(result().tiempoEmpleadoSegundos) }}</strong></div>
+        <div class="main-metric"><span>Puntos</span><strong>{{ number(result().puntuacionObtenida) }} / {{ number(result().puntuacionMaxima) }}</strong></div>
+        <div class="main-metric"><span>Tiempo</span><strong>{{ duration(result().tiempoEmpleadoSegundos) }}</strong></div>
         <div><span>Preguntas</span><strong>{{ counts().all }}</strong></div>
       </div>
       <p class="percentage">{{ number(percentage(), 1) }} % de los puntos</p>
@@ -27,9 +27,9 @@
         }
       </div>
       <div class="legend">
-        <span><i class="correct"></i>{{ counts().correct }} aciertos</span>
-        <span><i class="incorrect"></i>{{ counts().incorrect }} fallos</span>
-        <span><i class="blank"></i>{{ counts().blank }} en blanco</span>
+        <span><i class="correct" aria-hidden="true">✓</i>{{ counts().correct }} {{ counts().correct === 1 ? 'acierto' : 'aciertos' }}</span>
+        <span><i class="incorrect" aria-hidden="true">✕</i>{{ counts().incorrect }} {{ counts().incorrect === 1 ? 'fallo' : 'fallos' }}</span>
+        <span><i class="blank" aria-hidden="true">–</i>{{ counts().blank }} en blanco</span>
       </div>
       <div class="actions">
         <button type="button" class="primary" (click)="repeat.emit()">↻ Repetir test</button>
@@ -63,10 +63,12 @@
       <h3>{{ q.enunciado }}</h3>
       <div class="answers">
         @for (answer of q.respuestas; track answer.id; let i = $index) {
-          <div class="answer" [class.right]="answer.esCorrecta" [class.wrong]="answer.seleccionada && !answer.esCorrecta">
-            <span class="letter">{{ 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i] || (i + 1) }}</span>
+          <div class="answer" [class.right]="answer.esCorrecta" [class.wrong]="answer.seleccionada && !answer.esCorrecta"
+            [class.missed]="answer.esCorrecta && !answer.seleccionada">
+            <span class="letter" aria-hidden="true">{{ answer.esCorrecta ? '✓' : answer.seleccionada ? '✕' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i] || (i + 1) }}</span>
             <span class="answer-text">{{ answer.texto }}</span>
             @if (answer.seleccionada) { <small>Tu respuesta</small> }
+            @else if (answer.esCorrecta) { <small>No marcada</small> }
             @if (answer.esCorrecta) { <small>Correcta</small> }
             @else if (answer.seleccionada) { <small>Incorrecta</small> }
           </div>

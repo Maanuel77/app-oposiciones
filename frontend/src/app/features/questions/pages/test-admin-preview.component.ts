@@ -20,8 +20,9 @@ import { QuestionBankService } from '../services/question-bank.service';
       <ng-container *ngIf="test() as current">
         <header><div>
           <a class="back" [routerLink]="['/tests', current.id, 'edit']">‹ Preguntas del test</a>
-          <h1>Vista previa del test</h1>
-          <p>{{ current.nombre }} · {{ questions().length }} preguntas · {{ totalPoints() | number:'1.0-2' }} puntos
+          <p class="eyebrow">Vista de administrador</p>
+          <h1>{{ current.nombre }}</h1>
+          <p>{{ questions().length }} preguntas · {{ totalPoints() | number:'1.0-2' }} puntos
             <ng-container *ngIf="current.tiempoLimiteMinutos"> · {{ current.tiempoLimiteMinutos }} min</ng-container>
           </p></div>
           <a class="edit-link" [routerLink]="['/tests', current.id, 'edit']">✎ Editar preguntas</a>

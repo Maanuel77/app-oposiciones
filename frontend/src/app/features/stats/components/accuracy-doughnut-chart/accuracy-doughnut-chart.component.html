@@ -1,5 +1,8 @@
 <section class="accuracy-card" aria-label="Precisión global">
-  <h2>Distribución de respuestas</h2>
+  <header>
+    <p class="eyebrow">Precisión global</p>
+    <h2>Distribución de respuestas</h2>
+  </header>
   @if (loading()) {
     <p role="status">Cargando estadísticas…</p>
   } @else if (error()) {
@@ -12,6 +15,7 @@
       <div class="chart-wrap">
         <canvas baseChart [type]="'doughnut'" [data]="chartData()" [options]="chartOptions"
           role="img" aria-label="Proporción de aciertos, fallos y respuestas en blanco"></canvas>
+        <div class="chart-total" aria-hidden="true"><strong>{{ data.total }}</strong><span>Respuestas</span></div>
       </div>
       <ul class="legend">
         <li><span class="dot correct"></span>Aciertos <strong>{{ data.aciertos }} · {{ data.porcentajeAciertos | number:'1.0-1' }} %</strong></li>
@@ -19,8 +23,9 @@
         <li><span class="dot blank"></span>En blanco <strong>{{ data.blancos }} · {{ data.porcentajeBlancos | number:'1.0-1' }} %</strong></li>
       </ul>
       <div class="comparison">
-        <p>Simples <strong>{{ data.simples.precision | number:'1.0-1' }} %</strong> ({{ data.simples.aciertos }}/{{ data.simples.total }})</p>
-        <p>Multirrespuesta <strong>{{ data.multiples.precision | number:'1.0-1' }} %</strong> ({{ data.multiples.aciertos }}/{{ data.multiples.total }})</p>
+        <h3>Precisión por tipo</h3>
+        <p><span>Simples</span><strong>{{ data.simples.precision | number:'1.0-1' }} %</strong><small>({{ data.simples.aciertos }}/{{ data.simples.total }})</small></p>
+        <p><span>Multirrespuesta</span><strong>{{ data.multiples.precision | number:'1.0-1' }} %</strong><small>({{ data.multiples.aciertos }}/{{ data.multiples.total }})</small></p>
       </div>
     }
   }

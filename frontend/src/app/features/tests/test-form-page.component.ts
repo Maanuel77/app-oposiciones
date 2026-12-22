@@ -103,26 +103,17 @@ import { TestQuestionsComponent } from '../questions/components/test-questions/t
               <div><dt>Creado por</dt><dd>{{ loadedTest()?.creadorNombre || 'Sin creador' }}</dd></div>
             </dl>
           </section>
-          <button type="button" class="side-button" (click)="previewOpen.set(true)">Vista previa</button>
+          <button type="button" class="side-button" (click)="openPreview()">Vista previa</button>
           <ng-container *ngIf="info() as details">
-            <section class="side-card danger-card" *ngIf="!details.intentos">
-              <h2>Borrar test</h2>
-              <button type="button" class="side-button" (click)="deleteOpen.set(true)">Borrar test</button>
-            </section>
+              <button *ngIf="!details.intentos" type="button" class="delete-test-button" (click)="deleteOpen.set(true)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7" /></svg>
+                Borrar test
+              </button>
           </ng-container>
         </ng-container>
       </aside>
       </div>
       <app-test-questions *ngIf="testId && !loading() && !loadError()" [testId]="testId" />
-      <div class="form-overlay" *ngIf="previewOpen()" (click)="previewOpen.set(false)">
-        <section class="form-dialog" role="dialog" aria-modal="true" aria-label="Vista previa" (click)="$event.stopPropagation()">
-          <h2>Vista previa</h2><h3>{{ form.controls.nombre.value || 'Test sin nombre' }}</h3>
-          <p>{{ form.controls.descripcion.value || 'Sin descripción' }}</p>
-          <p>{{ form.controls.tiempoLimiteMinutos.value ?? 'Sin límite' }} <span *ngIf="form.controls.tiempoLimiteMinutos.value !== null">min</span></p>
-          <p>{{ selectedTagNames() }}</p>
-          <button type="button" class="side-button" (click)="previewOpen.set(false)">Cerrar</button>
-        </section>
-      </div>
       <div class="form-overlay" *ngIf="deleteOpen()" (click)="deleteOpen.set(false)">
         <section class="form-dialog" role="alertdialog" aria-modal="true" aria-label="Confirmar borrado" (click)="$event.stopPropagation()">
           <h2>¿Borrar «{{ loadedTest()?.nombre }}»?</h2>
@@ -137,7 +128,7 @@ import { TestQuestionsComponent } from '../questions/components/test-questions/t
   `,
   styles: `
     :host { display:block; color:#153d32; }
-    .test-form-page { max-width:58rem; margin:0 auto; }
+    .test-form-page { width:100%; max-width:90rem; margin:0 auto; }
     .back-link { color:#006142; text-decoration:none; font-weight:650; }
     .form-heading { margin:1rem 0 1.2rem; padding:1.35rem; border-radius:.9rem; background:#e5eee9; }
     h1 { margin:0; font-size:1.65rem; font-weight:740; }
@@ -183,6 +174,10 @@ import { TestQuestionsComponent } from '../questions/components/test-questions/t
     .dialog-actions button { min-height:2.75rem; }
     @media(max-width:420px) { .dialog-actions { flex-direction:column-reverse; } .dialog-actions button { width:100%; } }
     .delete-confirm { background:#bc4531; border-color:#bc4531; }
+    .delete-test-button { display:flex; align-items:center; justify-content:center; gap:.55rem; width:100%; min-height:2.75rem; background:#ef7766; border:2px solid #ad3929; color:#000; }
+    .delete-test-button:hover { background:#e55f4d; color:#000; }
+    .delete-test-button:focus-visible { outline:2px solid #ad3929; outline-offset:3px; }
+    .delete-test-button svg { width:1.15rem; height:1.15rem; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
     @media(max-width:720px) { .form-workspace { grid-template-columns:1fr; } }
   `,
 })
@@ -204,9 +199,14 @@ export class TestFormPageComponent {
   readonly loadedTest = signal<TestSummary | null>(null);
   readonly info = signal<TestManagementInfo | null>(null);
   readonly tagsOpen = signal(false);
-  readonly previewOpen = signal(false);
   readonly deleteOpen = signal(false);
   testId: number | null = null;
+
+  openPreview(): void {
+    if (this.testId === null) return;
+    if (this.form.dirty && !window.confirm('Hay cambios sin guardar. La vista previa mostrará la versión guardada. ¿Quieres continuar?')) return;
+    void this.router.navigate(['/questions/preview', this.testId]);
+  }
 
   readonly form = this.fb.group({
     nombre: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)]),

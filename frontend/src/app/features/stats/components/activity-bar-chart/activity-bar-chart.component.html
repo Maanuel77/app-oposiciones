@@ -1,51 +1,48 @@
-<div class="card activity-card h-100">
-  <div class="card-body p-4">
-    <div class="row align-items-center g-2 mb-3">
-      <div class="col">
-        <h5 class="card-title activity-title mb-1">Actividad semanal</h5>
-        <p class="card-text text-muted small mb-0">
-          Racha actual: {{ datos()?.racha?.dias ?? 0 }}
-          {{ (datos()?.racha?.dias ?? 0) === 1 ? 'día' : 'días' }}
-        </p>
-      </div>
-      <div class="col-auto">
-        <label class="visually-hidden" for="periodoActividad">Periodo de actividad</label>
-        <select
-          id="periodoActividad"
-          class="form-select form-select-sm activity-select"
-          [value]="dias()"
-          (change)="cambiarPeriodo($event)"
-        >
-          <option value="7">Últimos 7 días</option>
-          <option value="14">Últimos 14 días</option>
-          <option value="30">Últimos 30 días</option>
-          <option value="90">Últimos 90 días</option>
-        </select>
-      </div>
+<div class="activity-content">
+  <div class="row align-items-center g-2 mb-3">
+    <div class="col">
+      <p class="activity-streak mb-0">
+        Racha actual: {{ datos()?.racha?.dias ?? 0 }}
+        {{ (datos()?.racha?.dias ?? 0) === 1 ? 'día' : 'días' }}
+      </p>
     </div>
-
-    @if (loading()) {
-      <div class="placeholder-glow py-4" aria-hidden="true">
-        <span class="placeholder col-12 activity-placeholder rounded-3"></span>
-      </div>
-    } @else if (errorMensaje()) {
-      <div class="alert alert-danger mb-0" role="alert" aria-live="assertive">
-        {{ errorMensaje() }}
-        <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="load()">Reintentar</button>
-      </div>
-    } @else if (sinActividad()) {
-      <div class="alert alert-secondary mb-0" role="status" aria-live="polite" data-testid="activity-empty">
-        Aún no hay tests realizados en este periodo.
-      </div>
-    } @else {
-      <div class="chart-container">
-        <canvas
-          baseChart
-          type="bar"
-          [data]="chartData()"
-          [options]="chartOptions"
-        ></canvas>
-      </div>
-    }
+    <div class="col-auto">
+      <label class="visually-hidden" for="periodoActividad">Periodo de actividad</label>
+      <select
+        id="periodoActividad"
+        class="form-select form-select-sm activity-select"
+        [value]="dias()"
+        (change)="cambiarPeriodo($event)"
+      >
+        <option value="7">Últimos 7 días</option>
+        <option value="14">Últimos 14 días</option>
+        <option value="30">Últimos 30 días</option>
+        <option value="90">Últimos 90 días</option>
+      </select>
+    </div>
   </div>
+
+  @if (loading()) {
+    <div class="placeholder-glow py-4" aria-hidden="true">
+      <span class="placeholder col-12 activity-placeholder rounded-3"></span>
+    </div>
+  } @else if (errorMensaje()) {
+    <div class="alert alert-danger mb-0" role="alert" aria-live="assertive">
+      {{ errorMensaje() }}
+      <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (sinActividad()) {
+    <div class="alert alert-secondary mb-0" role="status" aria-live="polite" data-testid="activity-empty">
+      Aún no hay tests realizados en este periodo.
+    </div>
+  } @else {
+    <div class="chart-container">
+      <canvas
+        baseChart
+        type="bar"
+        [data]="chartData()"
+        [options]="chartOptions"
+      ></canvas>
+    </div>
+  }
 </div>

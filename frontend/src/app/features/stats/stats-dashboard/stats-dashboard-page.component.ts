@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { ActivityBarChartComponent } from '../components/activity-bar-chart/activity-bar-chart.component';
 import { AccuracyDoughnutChartComponent } from '../components/accuracy-doughnut-chart/accuracy-doughnut-chart.component';
 import { ScoreEvolutionLineChartComponent } from '../components/evolution-line-chart/score-evolution-line-chart.component';
 import { TagPerformanceRadarChartComponent } from '../components/tag-radar-chart/tag-performance-radar-chart.component';
@@ -10,8 +11,7 @@ import { EvolutionStatsService } from '../services/evolution-stats.service';
 
 /**
  * Marco del dashboard de estadísticas (issue #20). Las tarjetas y el gráfico de evolución son de Manuel;
- * los otros tres espacios están reservados, cada uno en su <section>, para que Javier (#8), Daniel (#12) y
- * Miguel Ángel (#16) integren su componente sin tocar el resto ni pisarse en Git.
+ * los gráficos de actividad (#8), etiquetas (#12) y precisión (#16) se integran de forma independiente.
  * Los datos son siempre los del usuario autenticado (el JWT los acota en el servidor).
  */
 @Component({
@@ -20,6 +20,7 @@ import { EvolutionStatsService } from '../services/evolution-stats.service';
   imports: [
     DecimalPipe,
     RouterLink,
+    ActivityBarChartComponent,
     ScoreEvolutionLineChartComponent,
     AccuracyDoughnutChartComponent,
     TagPerformanceRadarChartComponent,
@@ -52,10 +53,10 @@ import { EvolutionStatsService } from '../services/evolution-stats.service';
 
       <!-- Cuatro espacios independientes: cada uno gestiona su propia carga y sus propios errores. -->
       <div class="grid">
-        <!-- Espacio 1 · Javier (#8): sustituir el <p class="pending"> por <app-activity-bar-chart /> -->
+        <!-- Espacio 1 · Javier (#8): actividad semanal. -->
         <section class="slot" id="slot-activity" aria-labelledby="slot-activity-title">
           <h2 id="slot-activity-title">Actividad</h2>
-          <p class="pending" data-testid="slot-pending">Pendiente de integrar (Javier, #8).</p>
+          <app-activity-bar-chart />
         </section>
 
         <!-- Espacio 2 · Daniel (#12): rendimiento por etiqueta, con carga y estados propios. -->

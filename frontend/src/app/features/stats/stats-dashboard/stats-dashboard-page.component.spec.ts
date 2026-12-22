@@ -10,6 +10,7 @@ import { StatsDashboardPageComponent } from './stats-dashboard-page.component';
 const URL = `${environment.apiUrl}/stats/evolution`;
 const ACC_URL = `${environment.apiUrl}/stats/accuracy`;
 const TAG_URL = `${environment.apiUrl}/stats/by-tag`;
+const ACTIVITY_URL = `${environment.apiUrl}/stats/activity?dias=7`;
 
 const CON_DATOS: ScoreEvolution = {
   serie: [
@@ -33,6 +34,10 @@ const PRECISION_VACIA: AccuracyBreakdown = {
   multiples: { total: 0, aciertos: 0, precision: 0 },
 };
 const VACIO: ScoreEvolution = { serie: [], notaMedia: null, totalTestsCompletados: 0, mejorNota: null };
+const ACTIVIDAD = {
+  serie: [{ fecha: '2026-12-20', total: 2 }, { fecha: '2026-12-21', total: 1 }],
+  racha: { dias: 2 },
+};
 
 describe('StatsDashboardPageComponent', () => {
   let fixture: ComponentFixture<StatsDashboardPageComponent>;
@@ -61,6 +66,7 @@ describe('StatsDashboardPageComponent', () => {
     const accReq = http.expectOne(ACC_URL);
     acc ? accReq.flush(acc) : accReq.flush({ title: 'Error' }, fail);
     http.expectOne(TAG_URL).flush([{ etiquetaId: 1, etiquetaNombre: 'Constitución', notaMedia: 7.5, totalIntentos: 2 }]);
+    http.expectOne(ACTIVITY_URL).flush(ACTIVIDAD);
     fixture.detectChanges();
   }
 
@@ -100,20 +106,22 @@ describe('StatsDashboardPageComponent', () => {
     http.expectOne(URL).flush({ serie: [], totalTestsCompletados: 0 });
     http.expectOne(ACC_URL).flush(PRECISION_VACIA);
     http.expectOne(TAG_URL).flush([]);
+    http.expectOne(ACTIVITY_URL).flush(ACTIVIDAD);
     fixture.detectChanges();
 
     expect(text('kpi-media')).toContain('—');
     expect(text('kpi-mejor')).toContain('—');
   });
 
-  it('el marcador de actividad sigue pendiente y la ranura de Daniel integra su gráfica', () => {
+  it('integra actividad sin una tarjeta ni un título duplicados y conserva las demás gráficas', () => {
     respond(CON_DATOS);
 
-    expect(slot('slot-activity').querySelector('[data-testid=slot-pending]')).not.toBeNull();
-    expect(slot('slot-activity').querySelector('canvas')).toBeNull();
+    expect(slot('slot-activity').querySelector('app-activity-bar-chart canvas')).not.toBeNull();
+    expect(slot('slot-activity').querySelector('.activity-card')).toBeNull();
+    expect(slot('slot-activity').querySelectorAll('h2, h5, .card-title')).toHaveLength(1);
     expect(slot('slot-tags').querySelector('app-tag-performance-radar-chart canvas')).not.toBeNull();
     expect(slot('slot-accuracy').querySelector('[data-testid=slot-pending]')).toBeNull();
-    expect(el().querySelectorAll('canvas')).toHaveLength(3);
+    expect(el().querySelectorAll('canvas')).toHaveLength(4);
   });
 
   it('un error en la evolución no oculta la gráfica de precisión y permite reintentar', () => {

@@ -130,15 +130,15 @@ import { TestQuestionsComponent } from '../questions/components/test-questions/t
     :host { display:block; color:#153d32; }
     .test-form-page { width:100%; max-width:90rem; margin:0 auto; }
     .back-link { color:#006142; text-decoration:none; font-weight:650; }
-    .form-heading { margin:1rem 0 1.2rem; padding:1.35rem; border-radius:.9rem; background:#e5eee9; }
+    .form-heading { margin:1rem 0 1.2rem; padding:1.35rem; border:1px solid #cad9ce; border-radius:.9rem; background:linear-gradient(120deg,#e6f0e9,#f4f7f3); }
     h1 { margin:0; font-size:1.65rem; font-weight:740; }
     .form-heading p { margin:.4rem 0 0; color:#65756e; }
-    form { padding:1.4rem; border:1px solid #e8eee9; border-radius:.9rem; background:#fff; }
+    form { padding:1.4rem; border:1px solid #cad9ce; border-radius:.9rem; background:#fff; box-shadow:0 3px 12px #173d3408; }
     .field { display:block; margin:0 0 1.15rem; border:0; padding:0; }
     .field > span, legend { display:flex; justify-content:space-between; width:100%; margin-bottom:.45rem; color:#315d4d; font-size:.84rem; font-weight:700; }
     .field small:not(.field-error) { color:#73827b; font-weight:450; }
-    input:not([type=checkbox]), textarea { display:block; width:100%; padding:.72rem .8rem; border:1px solid #dfe8e2; border-radius:.55rem; color:#153d32; background:#fff; font:inherit; }
-    input:focus, textarea:focus { outline:2px solid #75a68e; border-color:#006142; }
+    input:not([type=checkbox]), textarea { display:block; width:100%; padding:.72rem .8rem; border:1px solid #9aafa0; border-radius:.55rem; color:#153d32; background:#fff; font:inherit; }
+    input:focus, textarea:focus { outline:3px solid #24735040; border-color:#006142; }
     .time-field { display:flex; align-items:center; gap:.7rem; color:#65756e; }
     .time-field input { width:8rem; }
     .status-option { display:flex; align-items:center; gap:.6rem; color:#315d4d; cursor:pointer; }
@@ -146,9 +146,10 @@ import { TestQuestionsComponent } from '../questions/components/test-questions/t
     .status-option input[type=checkbox]::after { content:''; position:absolute; width:1rem; height:1rem; top:.175rem; left:.2rem; border-radius:50%; background:white; transition:transform .15s; }
     .status-option input[type=checkbox]:checked { background:#006142; }
     .status-option input[type=checkbox]:checked::after { transform:translateX(1rem); }
-    .tag-field { display:flex; flex-wrap:wrap; gap:.55rem; padding:.9rem; border:1px solid #e6eee8; border-radius:.65rem; }
+    .tag-field { display:flex; flex-wrap:wrap; gap:.55rem; padding:.9rem; border:1px solid #b8c9bd; border-radius:.65rem; background:#fbfdfb; }
     .tag-field legend { float:left; }
-    .tag-option { display:flex; align-items:center; gap:.4rem; padding:.5rem .7rem; border-radius:.5rem; background:#f3f7f4; cursor:pointer; }
+    .tag-option { display:flex; align-items:center; gap:.4rem; padding:.5rem .7rem; border:1px solid #b5c6ba; border-radius:.5rem; background:#f3f7f4; cursor:pointer; }
+    .tag-option:has(input:checked) { border-color:#247350; background:#e3f1e7; }
     .tag-dot { width:.55rem; height:.55rem; border-radius:50%; }
     .field-error { display:block; margin-top:.3rem; color:#b63827; }
     .muted,.notice { color:#718078; }
@@ -158,7 +159,7 @@ import { TestQuestionsComponent } from '../questions/components/test-questions/t
     button:disabled { opacity:.6; cursor:wait; }
     .form-workspace { display:grid; grid-template-columns:minmax(0, 2fr) minmax(13rem, 1fr); align-items:start; gap:1rem; }
     .form-sidebar { display:grid; gap:.8rem; }
-    .side-card,.form-dialog { padding:1.2rem; border:1px solid #dfe8e2; border-radius:.9rem; background:#fff; }
+    .side-card,.form-dialog { padding:1.2rem; border:1px solid #cad9ce; border-radius:.9rem; background:#fff; box-shadow:0 3px 12px #173d3408; }
     .side-card h2,.form-dialog h2 { margin:0 0 .7rem; font-size:1.05rem; font-weight:700; }
     .side-card p,.form-dialog p { color:#536b61; font-size:.88rem; line-height:1.5; }
     .side-card dl { margin:0; font-size:.8rem; } .side-card dl div { display:flex; justify-content:space-between; gap:.5rem; margin:.6rem 0; }
@@ -174,10 +175,11 @@ import { TestQuestionsComponent } from '../questions/components/test-questions/t
     .dialog-actions button { min-height:2.75rem; }
     @media(max-width:420px) { .dialog-actions { flex-direction:column-reverse; } .dialog-actions button { width:100%; } }
     .delete-confirm { background:#bc4531; border-color:#bc4531; }
-    .delete-test-button { display:flex; align-items:center; justify-content:center; gap:.55rem; width:100%; min-height:2.75rem; background:#ef7766; border:2px solid #ad3929; color:#000; }
-    .delete-test-button:hover { background:#e55f4d; color:#000; }
+    .delete-test-button { display:flex; align-items:center; justify-content:center; gap:.6rem; width:100%; min-height:2.75rem; padding:.7rem .9rem; background:#fff; border:1px solid #dfc5bf; color:#874638; font-weight:600; transition:background-color .16s, border-color .16s, color .16s; }
+    .delete-test-button:hover { background:#fff5f2; border-color:#bd8073; color:#713629; }
     .delete-test-button:focus-visible { outline:2px solid #ad3929; outline-offset:3px; }
-    .delete-test-button svg { width:1.15rem; height:1.15rem; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .delete-test-button svg { width:1.05rem; height:1.05rem; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid #247350; outline-offset:3px; }
     @media(max-width:720px) { .form-workspace { grid-template-columns:1fr; } }
   `,
 })

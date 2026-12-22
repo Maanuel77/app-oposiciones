@@ -41,12 +41,15 @@ import { TagStatsService } from '../../services/tag-stats.service';
   `,
   styles: `
     :host { display: block; color: #123b32; }
-    .tag-card { min-height: 12rem; }
-    .chart-wrap { position: relative; height: 15rem; }
+    .tag-card { min-height: 12rem; padding: .8rem; border: 1px solid #cbd9ce; border-radius: .8rem; background: #fbfdfb; }
+    .tag-card > p { margin: 0; padding: 2rem 1rem; border-radius: .55rem; color: #405d4e; background: #edf4ef; text-align: center; line-height: 1.55; }
+    .tag-card > p[role='alert'] { border: 1px solid #ad3929; color: #74251b; background: #fff0ec; }
+    .chart-wrap { position: relative; height: 15rem; padding: .25rem .4rem; }
     .tag-list { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .45rem; }
-    .tag-list li { display: flex; justify-content: space-between; gap: 1rem; color: #4b625a; }
+    .tag-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem .7rem; border: 1px solid #d3dfd6; border-radius: .55rem; color: #354f44; background: #fff; }
     .tag-list strong { color: #123b32; text-align: right; }
     button { font: inherit; }
+    button:focus-visible { outline: 3px solid #247350; outline-offset: 3px; }
   `,
 })
 export class TagPerformanceRadarChartComponent implements OnInit {
@@ -61,7 +64,10 @@ export class TagPerformanceRadarChartComponent implements OnInit {
     indexAxis: 'y',
     responsive: true,
     maintainAspectRatio: false,
-    scales: { x: { min: 0, max: 10, title: { display: true, text: 'Nota media sobre 10' } } },
+    scales: {
+      x: { min: 0, max: 10, grid: { color: '#d9e5dc' }, ticks: { color: '#405d4e', stepSize: 2 }, title: { display: true, text: 'Nota media sobre 10', color: '#354f44', font: { weight: 'bold' } } },
+      y: { grid: { display: false }, ticks: { color: '#243f33', font: { weight: 'bold' } } },
+    },
     plugins: { legend: { display: false } },
   };
 
@@ -79,7 +85,9 @@ export class TagPerformanceRadarChartComponent implements OnInit {
           labels: tags.map((tag) => tag.etiquetaNombre),
           datasets: [{
             data: tags.map((tag) => tag.notaMedia),
-            backgroundColor: '#14704f',
+            backgroundColor: '#0b6848',
+            borderColor: '#06452f',
+            borderWidth: 1,
             borderRadius: 5,
             barThickness: 18,
           }],

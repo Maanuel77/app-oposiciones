@@ -22,7 +22,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .filter-field input, .filter-field select { min-height: 2.7rem; border: 1px solid #c9d9cf; border-radius: .5rem; padding: .5rem .75rem; color: #173d34; background: white; }
 .check-filter { display: flex; align-items: center; gap: .4rem; min-height: 2.7rem; color: #48665a; }
 .check-filter input { accent-color: #006142; }
-.table-wrap { overflow-x: auto; border: 2px solid #000; border-radius: .9rem; background: white; box-shadow: 0 2px 6px #254b3026; }
+.table-wrap { overflow-x: auto; border: 1px solid #cbd9ce; border-radius: .9rem; background: white; box-shadow: 0 4px 14px #173d3410; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: .9rem 1rem; text-align: left; vertical-align: middle; border-bottom: 1px solid #e1ebe4; }
 th { background: #edf4ee; color: #48665a; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }

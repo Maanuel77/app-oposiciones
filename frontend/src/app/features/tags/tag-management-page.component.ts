@@ -115,11 +115,11 @@ import { TagService } from './tag.service';
   styles: `
     :host { display:block; color:#123d32; }
     .tag-page { display:grid; gap:1.2rem; }
-    .page-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.2rem 1.45rem; border-radius:1rem; background:#e5efea; }
+    .page-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.2rem 1.45rem; border:1px solid #cad9ce; border-radius:1rem; background:linear-gradient(120deg,#e6f0e9,#f4f7f3); box-shadow:0 4px 16px #173d3408; }
     .page-heading h1 { margin:0; font-size:1.7rem; font-weight:750; letter-spacing:-.03em; }
     .page-heading p { margin:.2rem 0 0; color:#536b61; font-size:.9rem; }
     .workspace { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(17rem,.8fr); gap:1rem; align-items:start; }
-    .table-card,.editor-card { overflow:hidden; border:1px solid #e0e9e3; border-radius:1rem; background:#fff; }
+    .table-card,.editor-card { overflow:hidden; border:1px solid #d3dfd6; border-radius:1rem; background:#fff; box-shadow:0 3px 12px #173d3408; }
     .editor-card { padding:1.25rem; }
     .editor-card h2 { margin:0 0 1.1rem; font-size:1.08rem; font-weight:700; }
     .table-scroll { overflow-x:auto; }
@@ -134,11 +134,12 @@ import { TagService } from './tag.service';
     code { color:#52675e; font-size:.78rem; }
     .actions { white-space:nowrap; }
     .text-button { padding:.35rem .45rem; border:0; background:transparent; color:#006142; font-size:.8rem; font-weight:700; cursor:pointer; }
-    .text-button.danger { margin-left:.25rem; color:#b8412c; }
+    .text-button.danger { margin-left:.25rem; border:1px solid #d59a8f; border-radius:.45rem; color:#812d20; background:#fff7f4; }
+    .text-button.danger:hover { border-color:#ad3929; color:#57180f; background:#ffe4dd; }
     form { display:grid; gap:.55rem; }
     label { margin-top:.4rem; font-size:.82rem; font-weight:650; }
-    input[type=text] { min-width:0; width:100%; padding:.65rem .75rem; border:1px solid #cad7cf; border-radius:.55rem; color:#183d31; background:#fff; font:inherit; font-size:.9rem; }
-    input:focus { border-color:#006142; outline:3px solid #00614220; }
+    input[type=text] { min-width:0; width:100%; padding:.65rem .75rem; border:1px solid #9aafa0; border-radius:.55rem; color:#183d31; background:#fff; font:inherit; font-size:.9rem; }
+    input:focus { border-color:#006142; outline:3px solid #24735040; }
     .color-field { display:flex; align-items:center; gap:.55rem; }
     .large-swatch { width:2.5rem; height:2.5rem; }
     .hint { color:#687b72; font-size:.72rem; }
@@ -156,7 +157,8 @@ import { TagService } from './tag.service';
     .delete-button { color:#fff; background:#c44731; }
     .state-message { margin:0; padding:2rem 1rem; color:#62776d; text-align:center; }
     .modal-backdrop { position:fixed; z-index:1000; inset:0; display:grid; place-items:center; padding:1rem; background:#193d35a3; }
-    .confirm-dialog { width:min(28rem,100%); padding:1.5rem; border-radius:1rem; background:#fff; box-shadow:0 1rem 3rem #102a2433; }
+    .confirm-dialog { width:min(28rem,100%); padding:1.5rem; border:1px solid #a8bbae; border-radius:1rem; background:#fff; box-shadow:0 1rem 3rem #102a2433; }
+    button:focus-visible, input:focus-visible { outline:3px solid #247350; outline-offset:3px; }
     .confirm-dialog h2 { margin:1rem 0 .45rem; font-size:1.15rem; }
     .confirm-dialog p { color:#536b61; font-size:.88rem; line-height:1.5; }
     @media (max-width:760px) { .workspace { grid-template-columns:1fr; } .page-heading { align-items:flex-start; flex-direction:column; } .page-heading .primary-button { align-self:flex-end; } }

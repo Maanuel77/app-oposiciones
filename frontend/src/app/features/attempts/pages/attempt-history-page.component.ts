@@ -19,7 +19,7 @@ import {
 } from '../models/attempt-history.model';
 import { AttemptHistoryService } from '../services/attempt-history.service';
 import { HISTORY_FILTER_ERRORS, historyFiltersValidator } from '../validators/history-filters.validator';
-import { formatDuracion, formatFechaHora, formatNota, formatPuntos } from './attempt-review.helpers';
+import { esAprobado, formatDuracion, formatFechaHora, formatNota, formatPuntos } from './attempt-review.helpers';
 
 /** Tests que se ofrecen en el desplegable: es el máximo que sirve GET /api/tests (max-page-size del backend). */
 export const TEST_SELECTOR_SIZE = 100;
@@ -48,6 +48,7 @@ export class AttemptHistoryPageComponent {
   readonly detailLink = attemptDetailLink;
   readonly formatNota = formatNota;
   readonly formatPuntos = formatPuntos;
+  readonly esAprobado = esAprobado;
   readonly formatDuracion = formatDuracion;
   readonly formatFecha = (iso: string) => formatFechaHora(iso);
 

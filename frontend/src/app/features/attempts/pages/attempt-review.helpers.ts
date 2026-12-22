@@ -6,6 +6,13 @@ export type QuestionStatus = 'correct' | 'wrong' | 'blank';
 /** Estado de una opción según lo que marcó el alumno y lo que era correcto. */
 export type AnswerState = 'hit' | 'miss' | 'missed' | 'plain';
 
+/** Nota mínima para aprobar, sobre 10. Solo se usa para pintar «Aprobado» o «Suspenso». */
+export const NOTA_APROBADO = 5;
+
+export function esAprobado(nota: number): boolean {
+  return nota >= NOTA_APROBADO;
+}
+
 export function questionStatus(question: QuestionResult): QuestionStatus {
   if (question.respuestas.every((answer) => !answer.seleccionada)) return 'blank';
   return question.acertada ? 'correct' : 'wrong';

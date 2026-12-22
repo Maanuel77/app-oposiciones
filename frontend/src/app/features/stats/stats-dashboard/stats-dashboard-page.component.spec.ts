@@ -83,8 +83,8 @@ describe('StatsDashboardPageComponent', () => {
   it('con datos muestra las tarjetas, el gráfico de líneas y el de precisión, cada uno en su espacio', () => {
     respond(CON_DATOS);
 
-    expect(text('kpi-media')).toContain('6.75');
-    expect(text('kpi-mejor')).toContain('9.5');
+    expect(text('kpi-media')).toContain('6,75');
+    expect(text('kpi-mejor')).toContain('9,5');
     expect(text('kpi-total')).toContain('2');
     expect(slot('slot-evolution').querySelector('app-score-evolution-line-chart canvas')).not.toBeNull();
     expect(slot('slot-accuracy').querySelector('app-accuracy-doughnut-chart canvas')).not.toBeNull();

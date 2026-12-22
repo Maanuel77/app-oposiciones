@@ -4,6 +4,9 @@ import { ScorePoint } from '../../models/score-evolution.model';
 const dayFormat = new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: 'short' });
 const fullFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
 
+/** Notas con coma decimal: 8.67 → «8,67», 9 → «9». */
+const notaFormat = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
+
 /** Etiqueta corta del eje X («15 dic»). Se formatea en la zona del navegador. */
 export function shortDate(iso: string): string {
   return dayFormat.format(new Date(iso));
@@ -31,7 +34,9 @@ export function buildLineData(serie: ScorePoint[]): ChartConfiguration<'line'>['
         pointBackgroundColor: '#0d4b38',
         pointRadius: 4,
         pointHoverRadius: 6,
-        tension: 0.25,
+        pointHitRadius: 12,
+        // Curva que no sube ni baja más allá de los puntos reales.
+        cubicInterpolationMode: 'monotone',
         fill: true,
       },
     ],
@@ -43,9 +48,16 @@ export function buildLineOptions(serie: ScorePoint[]): ChartConfiguration<'line'
   return {
     responsive: true,
     maintainAspectRatio: false,
+    // Margen para que el punto de un 10 no quede cortado.
+    layout: { padding: { top: 8, right: 8 } },
     scales: {
-      y: { min: 0, max: 10, ticks: { stepSize: 1 }, title: { display: true, text: 'Nota' } },
-      x: { title: { display: true, text: 'Intento' } },
+      y: { min: 0, max: 10, ticks: { stepSize: 2 }, grid: { color: '#e9efec' }, title: { display: true, text: 'Nota' } },
+      // Sin girar las fechas: Chart.js oculta las que no caben.
+      x: {
+        grid: { display: false },
+        ticks: { autoSkip: true, autoSkipPadding: 12, maxRotation: 0 },
+        title: { display: true, text: 'Intento' },
+      },
     },
     plugins: {
       legend: { display: false },
@@ -56,7 +68,7 @@ export function buildLineOptions(serie: ScorePoint[]): ChartConfiguration<'line'
             const fecha = items.length ? serie[items[0].dataIndex]?.fecha : undefined;
             return fecha ? fullDate(fecha) : '';
           },
-          label: (item) => `Nota: ${item.parsed.y}`,
+          label: (item) => `Nota: ${notaFormat.format(item.parsed.y ?? 0)}`,
         },
       },
     },
@@ -68,8 +80,8 @@ export function describeSerie(serie: ScorePoint[]): string {
   if (serie.length === 0) {
     return 'Sin intentos: no hay evolución de notas que mostrar.';
   }
-  const first = serie[0].notaSobreDiez;
-  const last = serie[serie.length - 1].notaSobreDiez;
+  const first = notaFormat.format(serie[0].notaSobreDiez);
+  const last = notaFormat.format(serie[serie.length - 1].notaSobreDiez);
   const intentos = serie.length === 1 ? '1 intento' : `${serie.length} intentos`;
   return `Evolución de notas en ${intentos}: de ${first} a ${last} sobre 10.`;
 }

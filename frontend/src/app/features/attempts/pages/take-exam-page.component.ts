@@ -9,6 +9,7 @@ import { ExamViewState } from '../services/exam-view-state';
 import { TestCatalogService } from '../../tests/test-catalog.service';
 import { TestSummary } from '../../tests/test-catalog.model';
 import { ExamResultComponent } from './exam-result.component';
+import { formatPuntos } from './attempt-review.helpers';
 
 /**
  * Realización de un examen (issue #17). Formulario reactivo dinámico: una entrada por pregunta,
@@ -22,13 +23,16 @@ import { ExamResultComponent } from './exam-result.component';
   template: `
     @if (!result()) {
       <header class="exam-topbar">
-        <button type="button" class="exit-button" (click)="exit()" [disabled]="submitting()">← Salir</button>
-        <h1>{{ testSummary()?.nombre ?? 'Examen' }}</h1>
-        @if (hasTimeLimit()) {
-          <p class="timer" [class.timer-warning]="remainingSeconds() <= 60" role="timer" aria-live="off">
-            <span class="timer-label">Tiempo restante</span><strong>{{ formattedTime() }}</strong>
-          </p>
-        }
+        <div class="topbar-inner">
+          <button type="button" class="exit-button" (click)="exit()" [disabled]="submitting()">← Salir</button>
+          <h1>{{ testSummary()?.nombre ?? 'Examen' }}</h1>
+          @if (hasTimeLimit()) {
+            <p class="timer" [class.timer-warning]="remainingSeconds() <= 60" role="timer" aria-live="off">
+              <span class="timer-label">Tiempo restante</span>
+              <strong>@if (remainingSeconds() <= 60) {<span aria-hidden="true">⚠ </span>}{{ formattedTime() }}</strong>
+            </p>
+          }
+        </div>
       </header>
     }
     @if (loading()) {
@@ -41,48 +45,70 @@ import { ExamResultComponent } from './exam-result.component';
       <app-exam-result [result]="r" (repeat)="restart()" />
     } @else {
       <form [formGroup]="form" (ngSubmit)="askConfirmation()" class="exam">
-        <nav class="index" aria-label="Índice de preguntas">
-          @for (q of questions(); track q.id; let i = $index) {
-            <button type="button" [class.current]="i === current()" [class.answered]="isAnswered(i)"
-              [attr.aria-current]="i === current() ? 'step' : null" (click)="go(i)">{{ i + 1 }}</button>
-          }
-        </nav>
+        <aside class="panel" aria-labelledby="panel-title">
+          <h2 id="panel-title">Preguntas</h2>
+          <p class="progress-text">{{ answeredCount() }} de {{ questions().length }} respondidas</p>
+          <progress [max]="questions().length" [value]="answeredCount()" aria-label="Preguntas respondidas"></progress>
+          <nav class="index" aria-label="Índice de preguntas">
+            @for (q of questions(); track q.id; let i = $index) {
+              <button type="button" [class.current]="i === current()" [class.answered]="isAnswered(i)"
+                [attr.aria-current]="i === current() ? 'step' : null"
+                [attr.aria-label]="'Pregunta ' + (i + 1) + (isAnswered(i) ? ', respondida' : ', pendiente')"
+                (click)="go(i)">{{ i + 1 }}@if (isAnswered(i)) {<span class="check" aria-hidden="true">✓</span>}</button>
+            }
+          </nav>
+          <ul class="legend">
+            <li><span class="key key-current" aria-hidden="true"></span>Actual</li>
+            <li><span class="key key-answered" aria-hidden="true">✓</span>Respondida</li>
+            <li><span class="key" aria-hidden="true"></span>Pendiente</li>
+          </ul>
+        </aside>
 
         @let q = currentQuestion();
-        <fieldset class="question" [disabled]="submitting() || timeExpired()">
-          <legend>
-            <span class="count">Pregunta {{ current() + 1 }} de {{ questions().length }}</span>
-            {{ q.enunciado }}
-            <small>({{ q.puntuacion }} pt · {{ q.multirrespuesta ? 'marca todas las correctas' : 'una sola respuesta' }})</small>
-          </legend>
+        <div class="question-box">
+          <fieldset class="question" [disabled]="submitting() || timeExpired()">
+            <legend>
+              <span class="meta">
+                <span class="count">Pregunta {{ current() + 1 }} de {{ questions().length }}</span>
+                <span class="chip">{{ q.multirrespuesta ? 'Varias respuestas' : 'Una respuesta' }} · {{ pointsLabel(q.puntuacion) }}</span>
+              </span>
+              <span class="statement">{{ q.enunciado }}</span>
+            </legend>
+            <p class="instruction">
+              {{ q.multirrespuesta ? 'Marca todas las correctas. Solo puntúa si aciertas todas.' : 'Elige una única respuesta.' }}
+            </p>
 
-          @if (q.multirrespuesta) {
-            @for (a of q.respuestas; track a.id; let j = $index) {
-              <label class="option">
-                <input type="checkbox" [formControl]="checkbox(current(), j)" /> {{ a.texto }}
-              </label>
+            @if (q.multirrespuesta) {
+              @for (a of q.respuestas; track a.id; let j = $index) {
+                <label class="option" [class.selected]="checkbox(current(), j).value">
+                  <input type="checkbox" [formControl]="checkbox(current(), j)" />
+                  <span class="letter" aria-hidden="true">{{ letter(j) }}</span>
+                  <span class="text">{{ a.texto }}</span>
+                </label>
+              }
+            } @else {
+              @for (a of q.respuestas; track a.id; let j = $index) {
+                <label class="option" [class.selected]="radio(current()).value === a.id">
+                  <input type="radio" [value]="a.id" [formControl]="radio(current())" />
+                  <span class="letter" aria-hidden="true">{{ letter(j) }}</span>
+                  <span class="text">{{ a.texto }}</span>
+                </label>
+              }
+              @if (radio(current()).value !== null) {
+                <button type="button" class="link" (click)="radio(current()).setValue(null)">Borrar mi respuesta</button>
+              }
             }
-          } @else {
-            @for (a of q.respuestas; track a.id) {
-              <label class="option">
-                <input type="radio" [value]="a.id" [formControl]="radio(current())" /> {{ a.texto }}
-              </label>
-            }
-            @if (radio(current()).value !== null) {
-              <button type="button" class="link" (click)="radio(current()).setValue(null)">Borrar mi respuesta</button>
-            }
-          }
-        </fieldset>
+          </fieldset>
 
-        <div class="actions">
-          <button type="button" class="previous" (click)="go(current() - 1)" [disabled]="current() === 0 || submitting()">← Anterior</button>
-          @if (current() === questions().length - 1) {
-            <button type="submit" class="primary" [disabled]="submitting()">Entregar test</button>
-          } @else {
-            <button type="button" class="primary" (click)="go(current() + 1)" [disabled]="submitting()">Siguiente →</button>
-          }
+          <div class="actions">
+            <button type="button" class="previous" (click)="go(current() - 1)" [disabled]="current() === 0 || submitting()">← Anterior</button>
+            @if (current() === questions().length - 1) {
+              <button type="submit" class="primary" [disabled]="submitting()">Entregar test</button>
+            } @else {
+              <button type="button" class="primary" (click)="go(current() + 1)" [disabled]="submitting()">Siguiente →</button>
+            }
+          </div>
         </div>
-
       </form>
     }
     @if (confirming() && !result()) {
@@ -108,35 +134,7 @@ import { ExamResultComponent } from './exam-result.component';
       </div>
     }
   `,
-  styles: `
-    :host { display: block; max-width: 68rem; margin: 0 auto; padding: 1.5rem 1rem; }
-    .exam-topbar { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; margin-bottom:1.5rem; color:#123d32; }
-    .exam-topbar h1 { flex:1; margin:0; font-size:1.4rem; }
-    .timer { display:flex; align-items:baseline; gap:.55rem; margin:0 0 0 auto; color:#b78135; font-size:1.3rem; font-variant-numeric:tabular-nums; }
-    .timer-label { color:#315d4d; font-size:.75rem; }
-    .timer-warning { color:#b02a37; }
-    .exit-button,.actions button { padding:.7rem 1rem; border:1px solid #cbdad2; border-radius:.65rem; background:white; color:#315d4d; font-weight:650; }
-    .actions button.primary { color:white; background:#006142; border-color:#006142; }
-    .state { text-align: center; color: #59677a; } .state.error { color: #b02a37; }
-    .index { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.25rem; }
-    .index button { width: 2.4rem; height: 2.4rem; border: 1px solid #c9d2de; border-radius: .5rem; background: #fff; }
-    .index button.answered { background: #e6f1fb; border-color: #285d98; }
-    .index button.current { outline: 2px solid #285d98; font-weight: 700; }
-    .question { border: 0; padding: 0; } legend { font-size: 1.15rem; margin-bottom: .75rem; }
-    .count { display: block; color: #59677a; font-size: .85rem; } small { color: #59677a; }
-    .option { display: block; padding: .6rem .8rem; margin-bottom: .4rem; border: 1px solid #e1e6ed; border-radius: .5rem; cursor: pointer; }
-    .actions { display: flex; gap: .5rem; margin-top: 1.25rem; } .actions .primary { margin-left: auto; }
-    .modal-backdrop { position:fixed; z-index:1050; inset:0; display:grid; place-items:center; padding:1rem; background:#17352c88; }
-    .confirm { width:min(100%, 30rem); padding:2rem; border-radius:1rem; background:#fff; box-shadow:0 1rem 3rem #10251c3d; }
-    .confirm h2 { margin:0 0 .75rem; color:#123d32; font-size:1.5rem; }
-    .confirm p { color:#59677a; line-height:1.5; }
-    .confirm-actions { display:flex; justify-content:flex-start; flex-wrap:wrap; gap:.75rem; margin-top:1.5rem; }
-    .confirm-actions button { padding:.75rem 1rem; border:0; border-radius:.65rem; font-weight:650; }
-    .confirm-actions .review-button { color:#006142; background:#e6eee9; }
-    .confirm-actions .primary { color:white; background:#006142; }
-    button.link { border: 0; background: none; color: #285d98; text-decoration: underline; padding: 0; }
-    .grade { font-size: 2.5rem; font-weight: 750; }
-  `,
+  styleUrl: './take-exam-page.component.css',
 })
 export class TakeExamPageComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -201,6 +199,16 @@ export class TakeExamPageComponent implements OnInit {
         this.loadError.set(true);
       },
     });
+  }
+
+  /** Letra que acompaña a cada opción (A, B, C…). */
+  letter(index: number): string {
+    return String.fromCharCode(65 + (index % 26));
+  }
+
+  /** «0,5 pts», «1 pt»: con coma decimal, como en la corrección. */
+  pointsLabel(points: number): string {
+    return `${formatPuntos(points)} ${points === 1 ? 'pt' : 'pts'}`;
   }
 
   radio(index: number): FormControl<number | null> {

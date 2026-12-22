@@ -22,7 +22,8 @@ import { buildLineData, buildLineOptions, describeSerie } from './score-evolutio
   `,
   styles: `
     :host { display: block; }
-    .chart-box { position: relative; height: 18rem; }
+    .chart-box { position: relative; height: 21rem; }
+    @media (max-width: 560px) { .chart-box { height: 16rem; } }
   `,
 })
 export class ScoreEvolutionLineChartComponent {

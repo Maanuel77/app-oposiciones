@@ -54,3 +54,12 @@ footer { justify-content: flex-end; border-top: 1px solid #e1ebe4; padding-top: 
   .answer-row .answer-text { flex-basis: 100%; }
   footer .btn { flex: 1 1 auto; }
 }
+
+.question-builder { border: 2px solid #536e60; }
+.builder-header, footer { border-color: #9bad9f; }
+.answer-row { border: 2px solid #789181; }
+.answer-row:has(input:checked) { border-color: #39734b; }
+.form-control, .form-select { border: 2px solid #718477; color: #173d34; }
+.form-control::placeholder { color: #52665a; opacity: 1; }
+.form-control:focus, .form-select:focus { border-color: #006142; }
+.form-check-input { border: 1px solid #718477; }

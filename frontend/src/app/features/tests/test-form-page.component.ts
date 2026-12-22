@@ -105,10 +105,10 @@ import { TestQuestionsComponent } from '../questions/components/test-questions/t
           </section>
           <button type="button" class="side-button" (click)="openPreview()">Vista previa</button>
           <ng-container *ngIf="info() as details">
-            <section class="side-card danger-card" *ngIf="!details.intentos">
-              <h2>Borrar test</h2>
-              <button type="button" class="side-button" (click)="deleteOpen.set(true)">Borrar test</button>
-            </section>
+              <button *ngIf="!details.intentos" type="button" class="delete-test-button" (click)="deleteOpen.set(true)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7" /></svg>
+                Borrar test
+              </button>
           </ng-container>
         </ng-container>
       </aside>
@@ -174,6 +174,10 @@ import { TestQuestionsComponent } from '../questions/components/test-questions/t
     .dialog-actions button { min-height:2.75rem; }
     @media(max-width:420px) { .dialog-actions { flex-direction:column-reverse; } .dialog-actions button { width:100%; } }
     .delete-confirm { background:#bc4531; border-color:#bc4531; }
+    .delete-test-button { display:flex; align-items:center; justify-content:center; gap:.55rem; width:100%; min-height:2.75rem; background:#ef7766; border:2px solid #ad3929; color:#000; }
+    .delete-test-button:hover { background:#e55f4d; color:#000; }
+    .delete-test-button:focus-visible { outline:2px solid #ad3929; outline-offset:3px; }
+    .delete-test-button svg { width:1.15rem; height:1.15rem; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
     @media(max-width:720px) { .form-workspace { grid-template-columns:1fr; } }
   `,
 })

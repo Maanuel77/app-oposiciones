@@ -1,0 +1,54 @@
+# =============================================================================
+# Perfil PROD: PostgreSQL limpio y persistente.
+# Toda la configuración sensible llega por variables de entorno:
+#
+#   DB_HOST                (por defecto: localhost)
+#   DB_PORT                (por defecto: 5432)
+#   DB_NAME                (obligatoria)
+#   DB_USER                (obligatoria)
+#   DB_PASSWORD            (obligatoria)
+#   JWT_SECRET             (obligatoria, mínimo 32 caracteres)
+#   CORS_ALLOWED_ORIGINS   (URL del front desplegado)
+#   JWT_EXPIRATION_MINUTES (opcional, por defecto 60)
+#   SERVER_PORT            (opcional, por defecto 8080)
+# =============================================================================
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  h2:
+    console:
+      enabled: false
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    # Los datos persisten entre reinicios. "update" crea las tablas en la primera
+    # ejecución sobre una BD vacía y NO borra datos existentes.
+    # (Mejora futura: sustituir por migraciones con Flyway y ddl-auto: validate)
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+  sql:
+    init:
+      # En producción nunca se cargan datos de prueba: la BD arranca limpia
+      mode: never
+
+# Sin Swagger ni documentación de la API expuesta en producción
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    root: INFO
+    com.salesianostriana.dam.app_oposiciones: INFO

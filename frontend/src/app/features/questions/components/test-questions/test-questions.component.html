@@ -1,0 +1,96 @@
+<section class="workspace" aria-labelledby="questions-title">
+  <header class="heading">
+    <div>
+      <p class="eyebrow">Configuración del test</p>
+      <h2 id="questions-title">Preguntas del test</h2>
+      <p>Selecciona preguntas del banco y organiza su puntuación.</p>
+    </div>
+    <div class="summary" aria-label="Resumen del test">
+      <div><strong>{{ assigned().length }}</strong><span>Preguntas</span></div>
+      <div><strong>{{ total() | number:'1.0-2' }}</strong><span>Puntos</span></div>
+    </div>
+  </header>
+
+  <p *ngIf="error()" class="message error" role="alert">{{ error() }}</p>
+  <p *ngIf="notice()" class="message success" role="status">{{ notice() }}</p>
+
+  <div class="panels">
+    <section class="panel" aria-labelledby="assigned-title">
+      <div class="panel-heading">
+        <div><h3 id="assigned-title">En este test</h3><p>Orden y puntuación de cada pregunta.</p></div>
+        <span class="count">{{ assigned().length }}</span>
+      </div>
+      <div *ngIf="!assigned().length" class="empty">
+        <strong>Aún no hay preguntas</strong>
+        <p>Añade una desde el banco para empezar.</p>
+      </div>
+      <ol class="assigned-list">
+        <li *ngFor="let item of assigned(); let i = index">
+          <div class="question-title"><span class="position">{{ i + 1 }}</span><strong>{{ item.pregunta.enunciado }}</strong></div>
+          <span class="tag">{{ tagLabel(item.pregunta.etiqueta) }}</span>
+          <div class="row-actions">
+            <label class="score">Puntos
+              <input type="number" min="0.01" max="9999.99" step="0.01" [formControl]="points(item)">
+            </label>
+            <button type="button" class="secondary" [disabled]="busy()" (click)="save(item)">Guardar</button>
+            <div class="order-actions">
+              <button type="button" class="icon" [disabled]="busy() || i === 0" (click)="move(i, -1)"
+                [attr.aria-label]="'Subir pregunta ' + (i + 1)" title="Subir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg></button>
+              <button type="button" class="icon" [disabled]="busy() || i === assigned().length - 1" (click)="move(i, 1)"
+                [attr.aria-label]="'Bajar pregunta ' + (i + 1)" title="Bajar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+            </div>
+            <button type="button" class="remove" [disabled]="busy()" (click)="remove(item)"
+              [attr.aria-label]="'Quitar pregunta ' + (i + 1)" title="Quitar pregunta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7" /></svg></button>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="panel" aria-labelledby="bank-title">
+      <div class="panel-heading">
+        <div><h3 id="bank-title">Banco de preguntas</h3><p>Busca y añade preguntas existentes.</p></div>
+      </div>
+      <div class="filters">
+        <label>Buscar por enunciado
+          <input type="search" placeholder="Escribe para buscar…" [formControl]="search">
+        </label>
+        <label>Etiqueta
+          <select [formControl]="tag">
+            <option *ngFor="let option of tags" [value]="option.value">{{ option.label }}</option>
+          </select>
+        </label>
+        <button type="button" class="secondary clear" (click)="clearFilters()">Limpiar filtros</button>
+      </div>
+      <label class="default-score">Puntuación al añadir
+        <input type="number" min="0.01" max="9999.99" step="0.01" [formControl]="newPoints">
+      </label>
+      <p *ngIf="bankLoading()" role="status">Cargando banco…</p>
+      <p *ngIf="bankError()" class="message error" role="alert">{{ bankError() }}
+        <button type="button" class="secondary" (click)="loadBank(0)">Reintentar</button>
+      </p>
+      <ng-container *ngIf="!bankLoading() && !bankError()">
+        <ng-container *ngIf="bank() as result">
+          <p *ngIf="!result.content.length" class="empty">No hay preguntas con estos filtros.</p>
+          <ul class="bank-list">
+            <li *ngFor="let q of result.content">
+              <div><strong>{{ q.enunciado }}</strong>
+                <div class="labels"><span class="tag">{{ tagLabel(q.etiqueta) }}</span>
+                  <span>{{ q.multirrespuesta ? 'Multirrespuesta' : 'Respuesta única' }}</span></div>
+              </div>
+              <button type="button" [class.secondary]="contains(q)" [class.add]="!contains(q)"
+                [disabled]="busy() || contains(q)" (click)="add(q)"
+                [attr.aria-label]="contains(q) ? 'Pregunta añadida' : 'Añadir pregunta: ' + q.enunciado"
+                [title]="contains(q) ? 'Pregunta añadida' : 'Añadir pregunta'">+</button>
+            </li>
+          </ul>
+          <nav *ngIf="result.page.totalPages > 0" aria-label="Páginas del banco">
+            <button type="button" class="secondary" [disabled]="result.page.number === 0" (click)="loadBank(result.page.number - 1)">Anterior</button>
+            <span>Página {{ result.page.number + 1 }} de {{ result.page.totalPages }}</span>
+            <button type="button" class="secondary" [disabled]="result.page.number + 1 >= result.page.totalPages"
+              (click)="loadBank(result.page.number + 1)">Siguiente</button>
+          </nav>
+        </ng-container>
+      </ng-container>
+    </section>
+  </div>
+</section>

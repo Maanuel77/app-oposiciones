@@ -1,0 +1,52 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" routerLink="/tests" (click)="closeMenus()" aria-label="Oposita, catálogo de tests">
+      <img src="/images/logo.webp" alt="" width="34" height="34" />
+      <span>Oposita</span>
+      @if (isAdmin()) { <small>ADMIN</small> }
+    </a>
+
+    <button class="menu-toggle" type="button" aria-controls="main-navigation"
+      [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen()); profileOpen.set(false)">
+      Menú <span aria-hidden="true">{{ menuOpen() ? '×' : '☰' }}</span>
+    </button>
+
+    <nav id="main-navigation" class="navigation" [class.open]="menuOpen()" aria-label="Navegación principal">
+      <a routerLink="/tests" routerLinkActive="active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact' }" (click)="closeMenus()">Catálogo</a>
+      @if (!isAdmin()) {
+        <a routerLink="/tests" [queryParams]="{ gestion: 1 }" routerLinkActive="active" [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact' }" (click)="closeMenus()">Mis tests</a>
+      }
+      @if (isAdmin()) {
+        <a routerLink="/tests/new" routerLinkActive="active" (click)="closeMenus()">Nuevo test</a>
+        <a routerLink="/questions" routerLinkActive="active" (click)="closeMenus()">Preguntas</a>
+        <a routerLink="/tags" routerLinkActive="active" (click)="closeMenus()">Etiquetas</a>
+        <a routerLink="/admin/users" routerLinkActive="active" (click)="closeMenus()">Usuarios</a>
+      }
+      <a routerLink="/attempts" routerLinkActive="active" (click)="closeMenus()">Mis intentos</a>
+      @if (isAdmin()) {
+        <a routerLink="/admin/attempts" routerLinkActive="active" (click)="closeMenus()">Historial</a>
+      }
+      @if (!isAdmin()) {
+        <a routerLink="/stats" routerLinkActive="active" (click)="closeMenus()">Estadísticas</a>
+      }
+      @if (isAdmin()) {
+        <button type="button" class="nav-logout" (click)="logout()">Salir</button>
+      }
+    </nav>
+
+    @if (userName() && !isAdmin()) {
+      <div class="profile">
+        <button class="user-indicator" type="button" [attr.aria-label]="'Menú de cuenta de ' + userName()" [attr.aria-expanded]="profileOpen()"
+          (click)="profileOpen.set(!profileOpen()); menuOpen.set(false)">
+          <span class="user-name">{{ userName() }}</span><span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        </button>
+        @if (profileOpen()) {
+          <div class="profile-menu">
+            <a routerLink="/profile" (click)="closeMenus()">Mi perfil</a>
+            <button type="button" (click)="logout()">Cerrar sesión</button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</header>

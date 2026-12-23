@@ -1,0 +1,90 @@
+<section class="review" aria-labelledby="review-title">
+  <header class="heading">
+    <h1 id="review-title">Corrección del test</h1>
+  </header>
+
+  <div class="summary">
+    <div class="score-card">
+      <p class="score-label">Tu nota</p>
+      <p class="score" [attr.aria-label]="'Nota ' + nota() + ' sobre 10'"><strong>{{ nota() }}</strong>&ngsp;<span>/ 10</span></p>
+      <p class="score-test">{{ result().testNombre }}</p>
+      @if (submittedAt()) {
+        <p class="score-date">Entregado el {{ submittedAt() }}</p>
+      }
+    </div>
+
+    <div class="stats">
+      <dl class="facts">
+        <div class="main-fact"><dt>Puntos</dt><dd class="points">{{ points() }}</dd><small>{{ pointsPercent() }} % del máximo</small></div>
+        <div class="main-fact"><dt>Tiempo</dt><dd class="time">{{ time() }}</dd><small>invertido</small></div>
+        <div class="extra-fact"><dt>Preguntas</dt><dd class="total">{{ counts().all }}</dd><small>en este test</small></div>
+      </dl>
+
+      <div class="bar" role="img"
+        [attr.aria-label]="counts().correct + ' aciertos, ' + counts().wrong + ' fallos y ' + counts().blank + ' en blanco'">
+        <span class="seg-correct" [style.width.%]="barWidths().correct"></span>
+        <span class="seg-wrong" [style.width.%]="barWidths().wrong"></span>
+        <span class="seg-blank" [style.width.%]="barWidths().blank"></span>
+      </div>
+      <ul class="legend">
+        <li class="legend-correct"><span aria-hidden="true">✓</span>&ngsp;<b>{{ counts().correct }}</b> {{ counts().correct === 1 ? 'acierto' : 'aciertos' }}</li>
+        <li class="legend-wrong"><span aria-hidden="true">✕</span>&ngsp;<b>{{ counts().wrong }}</b> {{ counts().wrong === 1 ? 'fallo' : 'fallos' }}</li>
+        <li class="legend-blank"><span aria-hidden="true">—</span>&ngsp;<b>{{ counts().blank }}</b> en blanco</li>
+      </ul>
+
+      <div class="actions">
+        <a class="retake" [routerLink]="retakeLink()">↻ Repetir test</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-head">
+    <h2>Revisión pregunta a pregunta</h2>
+    <div class="filters" role="group" aria-label="Filtrar preguntas">
+      @for (option of filters(); track option.key) {
+        <button type="button" [class.active]="filter() === option.key" [attr.aria-pressed]="filter() === option.key"
+          (click)="setFilter(option.key)">{{ option.label }} <span class="count">{{ option.count }}</span></button>
+      }
+    </div>
+  </div>
+
+  @if (!questions().length) {
+    <p class="empty">Este intento no tiene preguntas.</p>
+  } @else if (!filtered().length) {
+    <p class="empty">No hay preguntas en esta categoría.</p>
+  } @else {
+    @for (q of visible(); track q.id) {
+      <article class="question" [class]="'status-' + q.status">
+        <header>
+          <span class="badge"><span aria-hidden="true">{{ q.statusIcon }}</span> {{ q.statusLabel }}</span>
+          <span class="number">Pregunta {{ q.number }}</span>
+          <span class="pts">{{ q.points }}</span>
+        </header>
+        <h3>{{ q.enunciado }}</h3>
+        <ul class="answers">
+          @for (a of q.answers; track a.id) {
+            <li class="answer" [class]="'answer-' + a.state">
+              <span class="marker" aria-hidden="true">{{ a.marker || a.letter }}</span>
+              <span class="text">{{ a.text }}</span>
+              @for (tag of a.tags; track tag) {
+                <span class="tag" [class.tag-ok]="tag === 'Correcta'" [class.tag-ko]="tag === 'Incorrecta'">{{ tag }}</span>
+              }
+            </li>
+          }
+        </ul>
+        @if (q.status === 'blank') {
+          <p class="blank-note">— No marcaste ninguna opción.</p>
+        }
+        @if (q.explanation) {
+          <aside class="explanation"><strong>Explicación</strong><p>{{ q.explanation }}</p></aside>
+        }
+      </article>
+    }
+    <footer class="list-foot">
+      <span>Mostrando {{ visible().length }} de {{ filtered().length }} preguntas</span>
+      @if (visible().length < filtered().length) {
+        <button type="button" class="more" (click)="showMore()">Ver más preguntas ⌄</button>
+      }
+    </footer>
+  }
+</section>

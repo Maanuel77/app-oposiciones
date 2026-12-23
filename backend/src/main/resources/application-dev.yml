@@ -1,0 +1,47 @@
+# =============================================================================
+# Perfil DEV: base de datos H2 en memoria (temporal) con datos de prueba.
+# Los datos se pierden al parar la aplicación y se recargan desde data.sql
+# en cada arranque.
+# =============================================================================
+spring:
+  datasource:
+    url: jdbc:h2:mem:oposiciones;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    # Hibernate crea el esquema a partir de las entidades y lo elimina al cerrar
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    # data.sql se ejecuta DESPUÉS de que Hibernate haya creado las tablas
+    defer-datasource-initialization: true
+
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:data.sql,classpath:data-practica.sql
+      encoding: UTF-8
+
+app:
+  security:
+    jwt:
+      # Solo para desarrollo. NUNCA usar este valor en producción.
+      secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me-0123456789}
+
+logging:
+  level:
+    root: INFO
+    com.salesianostriana.dam.app_oposiciones: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.springframework.security: DEBUG

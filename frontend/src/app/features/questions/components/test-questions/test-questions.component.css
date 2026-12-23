@@ -1,0 +1,367 @@
+:host {
+  display: block;
+  color: #183e31;
+}
+.workspace {
+  margin: 1.5rem 0;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border: 1px solid #dce8df;
+  border-radius: 1rem;
+  background: #a7c5a5;
+}
+.heading,
+.panel-heading,
+.question-title,
+.row-actions,
+.order-actions,
+.labels,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.heading,
+.panel-heading {
+  justify-content: space-between;
+}
+.heading {
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.eyebrow {
+  margin: 0 0 0.25rem;
+  color: #327353;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 1.55rem;
+  font-weight: 750;
+}
+h3 {
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+.heading p:not(.eyebrow),
+.panel-heading p,
+.empty p {
+  margin-top: 0.3rem;
+  color: #53695d;
+  font-size: 0.9rem;
+}
+.summary {
+  display: flex;
+  gap: 1.15rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.8rem;
+  background: #e9f3eb;
+}
+.summary div {
+  display: grid;
+  text-align: center;
+}
+.summary strong {
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+.summary span,
+.labels,
+.score,
+.filters label,
+.default-score {
+  font-size: 0.8rem;
+  color: #486253;
+}
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1rem;
+  align-items: start;
+}
+.panel {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #a2afa5;
+  border-radius: 0.85rem;
+  background: #fbfffb;
+}
+.panel-heading {
+  margin-bottom: 1rem;
+}
+.count,
+.position,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2rem;
+  font-weight: 650;
+}
+.count,
+.position {
+  min-width: 1.8rem;
+  height: 1.8rem;
+  background: #e0ede3;
+  color: #216241;
+  font-size: 0.8rem;
+}
+.tag {
+  padding: 0.2rem 0.55rem;
+  background: #e6f0e8;
+  color: #285f41;
+  font-size: 0.73rem;
+}
+.empty {
+  padding: 1.15rem;
+  border: 1px dashed #b6cbbb;
+  border-radius: 0.65rem;
+  color: #42604d;
+  text-align: center;
+  background: #fff;
+}
+.assigned-list,
+.bank-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.65rem;
+}
+.assigned-list li,
+.bank-list li {
+  padding: 0.8rem;
+  background: #ffffff;
+  border: 1px solid #dfe9e1;
+  border-radius: 0.65rem;
+  overflow-wrap: anywhere;
+}
+.question-title {
+  align-items: flex-start;
+  margin-bottom: 0.4rem;
+}
+.question-title strong {
+  padding-top: 0.2rem;
+}
+.row-actions {
+  flex-wrap: wrap;
+  margin-top: 0.6rem;
+}
+.score,
+.default-score {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 650;
+}
+.score input,
+.default-score input {
+  width: 5.7rem;
+}
+.order-actions {
+  gap: 0.25rem;
+}
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(6rem, 0.55fr);
+  gap: 0.55rem;
+}
+.filters label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 650;
+}
+.clear {
+  justify-self: start;
+}
+.default-score {
+  margin: 0.8rem 0;
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  background: #eaf2eb;
+  justify-content: space-between;
+}
+.bank-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.7rem;
+}
+.bank-list li > div {
+  min-width: 0;
+}
+.labels {
+  flex-wrap: wrap;
+  margin-top: 0.35rem;
+  gap: 0.4rem;
+}
+input,
+select,
+button {
+  font: inherit;
+  border: 1px solid #bfd0c3;
+  border-radius: 0.45rem;
+  color: #214d36;
+  background: #fff;
+  padding: 0.45rem 0.6rem;
+}
+input,
+select {
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #25764d;
+  outline-offset: 2px;
+}
+.add {
+  color: #fff;
+  background: #17613e;
+  border-color: #17613e;
+}
+.bank-list li > button {
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  flex-shrink: 0;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.remove {
+  color: #9b3728;
+  border-color: #e4c4bd;
+}
+.icon {
+  min-width: 2rem;
+}
+nav {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+  font-size: 0.8rem;
+  color: #53695d;
+}
+.message {
+  margin-bottom: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.5rem;
+  font-size: 0.88rem;
+}
+.error {
+  background: #fff0eb;
+  color: #913b27;
+}
+.success {
+  background: #e5f2e7;
+  color: #245d36;
+}
+@media (max-width: 760px) {
+  .panels {
+    grid-template-columns: 1fr;
+  }
+  .heading {
+    align-items: flex-start;
+  }
+}
+@media (max-width: 420px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+  .bank-list li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.workspace {
+  background: #edf3ee;
+  border-color: #c5d6c9;
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+.panels {
+  gap: clamp(1rem, 1.5vw, 1.5rem);
+}
+.panel {
+  background: #dbe6db;
+  border: 1px solid #d8e7da;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  box-shadow: 0 2px 6px #183e3110;
+}
+.panel-heading {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #d5e2d7;
+  margin-bottom: 1rem;
+}
+.assigned-list,
+.bank-list {
+  gap: 0.8rem;
+}
+.assigned-list li,
+.bank-list li {
+  padding: 1rem;
+  border-color: #cfddd1;
+  box-shadow: 0 1px 3px #183e310b;
+}
+.row-actions {
+  gap: 0.55rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid #e3ebe4;
+}
+.score {
+  gap: 0.35rem;
+}
+.score input {
+  width: 4.1rem;
+  padding: 0.35rem 0.3rem;
+  text-align: center;
+}
+.order-actions {
+  gap: 0.25rem;
+  margin-left: auto;
+}
+.icon,
+.remove {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+.icon {
+  background: #edf4ee;
+  border-color: #c5d8c8;
+}
+.icon svg,
+.remove svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.remove {
+  background: #fff6f3;
+}
+@media (min-width: 1100px) {
+  .panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

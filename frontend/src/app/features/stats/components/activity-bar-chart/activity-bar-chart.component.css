@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  color: #123d32;
+}
+
+.activity-streak {
+  color: #65756e;
+  font-size: 0.86rem;
+}
+
+.activity-select {
+  border-color: #d8e2dd;
+  border-radius: 999px;
+  color: #0b2d23;
+  font-weight: 500;
+  padding-inline: 0.9rem 2rem;
+}
+
+.activity-placeholder {
+  height: 220px;
+}
+
+.chart-container {
+  position: relative;
+  height: 240px;
+  width: 100%;
+}

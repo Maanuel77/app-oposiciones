@@ -1,0 +1,118 @@
+<!-- [IA MODIFICADA] -->
+<main class="auth-page">
+  <div class="row g-0 min-vh-100">
+    <aside class="col-12 col-lg-5 auth-brand-panel d-flex flex-column">
+      <div class="auth-brand-top">
+        <div class="oposita-brand">
+          <img
+            class="oposita-logo"
+            src="/images/logo.webp"
+            alt="Oposita"
+          />
+          <div>
+            <div class="oposita-name">Oposita</div>
+            <div class="oposita-tagline">Tests de oposiciones</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-hero-media">
+        <img
+          class="auth-hero-img"
+          src="/images/login-examen.webp"
+          alt="Opositora realizando un examen tipo test"
+        />
+      </div>
+
+      <div class="auth-brand-bottom">
+        <p class="auth-kicker">JUNTA DE ANDALUCÍA</p>
+        <h2 class="auth-hero-title">
+          Prepara tu oposición<br />con un plan de estudio.
+        </h2>
+        <p class="auth-hero-subtitle mb-0">
+          Practica por temas, revisa tus errores y mide tu avance.
+        </p>
+      </div>
+    </aside>
+
+    <section class="col-12 col-lg-7 auth-form-panel d-flex align-items-center justify-content-center p-4 p-md-5">
+      <div class="auth-form-container w-100">
+        <header class="mb-4">
+          <h1 class="auth-title mb-1">Inicia sesión</h1>
+          <p class="auth-subtitle mb-0">Entra con tu email y contraseña.</p>
+        </header>
+
+        <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="email">Email</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7" />
+                <path d="M4 7L12 13L20 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <input
+                class="form-control with-icon"
+                id="email"
+                type="email"
+                placeholder="nombre@ejemplo.com"
+                formControlName="email"
+                autocomplete="email"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label" for="password">Contraseña</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.7" />
+                <path d="M8 11V8A4 4 0 0 1 16 8V11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+              <input
+                class="form-control with-icon with-toggle"
+                id="password"
+                [type]="tipoPassword()"
+                placeholder="••••••••"
+                formControlName="password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                class="toggle-password"
+                type="button"
+                (click)="alternarPassword()"
+                [attr.aria-label]="etiquetaBotonPassword()"
+              >
+                @if (mostrarPassword()) {
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M3 3L21 21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                    <path d="M10.6 10.6A2 2 0 0 0 13.4 13.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                    <path d="M9.9 5.2A10.4 10.4 0 0 1 12 5C17 5 20.5 9.1 22 12A16.5 16.5 0 0 1 18.6 16.2M6.2 6.8A16.5 16.5 0 0 0 2 12C3.5 14.9 7 19 12 19A10.2 10.2 0 0 0 16.1 18.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M2 12C3.5 9.1 7 5 12 5C17 5 20.5 9.1 22 12C20.5 14.9 17 19 12 19C7 19 3.5 14.9 2 12Z" stroke="currentColor" stroke-width="1.7" />
+                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7" />
+                  </svg>
+                }
+              </button>
+            </div>
+          </div>
+
+          <button class="btn btn-brand w-100" type="submit" [disabled]="enviando()">
+            @if (enviando()) {
+              Entrando...
+            } @else {
+              Entrar
+            }
+          </button>
+        </form>
+
+        <p class="auth-footer-link mb-0 mt-3 text-center">
+          ¿No tienes cuenta? <a routerLink="/register">Regístrate</a>
+        </p>
+      </div>
+    </section>
+  </div>
+</main>

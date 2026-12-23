@@ -1,5 +1,6 @@
 package com.salesianostriana.dam.app_oposiciones.service;
 
+import com.salesianostriana.dam.app_oposiciones.questions.error.QuestionForbiddenException;
 import com.salesianostriana.dam.app_oposiciones.dto.*;
 import com.salesianostriana.dam.app_oposiciones.questions.*;
 import com.salesianostriana.dam.app_oposiciones.questions.error.QuestionNotFoundException;
@@ -20,30 +21,39 @@ public class QuestionService {
         this.assignments = assignments;
     }
     @Transactional(readOnly = true)
-    public QuestionAdminDto get(Long id) {
-        return adminDto(questions.findActive(id).orElseThrow(() -> new QuestionNotFoundException(id)));
+    public QuestionAdminDto get(Long id, Actor actor) {
+        return adminDto(autorizar(questions.findActive(id)
+                .orElseThrow(() -> new QuestionNotFoundException(id)), actor));
     }
     public QuestionAdminDto create(SaveQuestionRequestDto dto, Usuario propietario) {
         Pregunta q = nueva(dto, propietario);
         questions.saveAndFlush(q);
         return adminDto(q);
     }
-    public QuestionAdminDto update(Long id, SaveQuestionRequestDto dto) {
+    public QuestionAdminDto update(Long id, SaveQuestionRequestDto dto, Actor actor) {
         Pregunta anterior = questions.findByIdAndArchivadaFalse(id).orElseThrow(() -> new QuestionNotFoundException(id));
+        autorizar(anterior, actor);
         Pregunta actual = nueva(dto, anterior.getPropietario());
         questions.saveAndFlush(actual);
         anterior.archivar();
         for (TestPregunta enlace : assignments.findByPreguntaId(id)) enlace.sustituirPregunta(actual);
         return adminDto(actual);
     }
-    public void delete(Long id) {
+    public void delete(Long id, Actor actor) {
         Pregunta q = questions.findByIdAndArchivadaFalse(id).orElseThrow(() -> new QuestionNotFoundException(id));
+        autorizar(q, actor);
         for (TestPregunta enlace : assignments.findByPreguntaId(id)) {
             Test test = enlace.getTest();
             assignments.delete(enlace);
             test.setCalificacionMaxima(test.getCalificacionMaxima().subtract(enlace.getPuntuacion()));
         }
         q.archivar();
+    }
+    private Pregunta autorizar(Pregunta pregunta, Actor actor) {
+        if (!actor.puedeGestionar(pregunta.getPropietario())) {
+            throw QuestionForbiddenException.pregunta(pregunta.getId());
+        }
+        return pregunta;
     }
     private Pregunta nueva(SaveQuestionRequestDto dto, Usuario propietario) {
         Pregunta q = new Pregunta(dto.enunciado(), dto.etiqueta(), dto.explicacion(), propietario);

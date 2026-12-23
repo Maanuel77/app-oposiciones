@@ -24,6 +24,10 @@ El perfil dev carga además `data-practica.sql` con cinco tests de diez pregunta
 4. Quitarla de un test y comprobar que permanece en el banco y en el otro test.
 5. Realizar un intento, editar o archivar la pregunta y consultar el intento anterior.
 
-## Pendiente antes de publicar
+## Permisos
 
-La aplicación de permisos por propietario y rol para los nuevos contratos queda fuera de este trabajo. Debe completarse y verificarse antes de desplegar o abrir una PR de entrega.
+Siguiendo D-13, solo el propietario o un ADMIN puede ver las soluciones, editar o borrar una pregunta y gestionar las asignaciones de un test. En los demás casos la API responde 403 con Problem Details.
+
+- El banco (`GET /api/preguntas`) muestra a un USER sus preguntas y a un ADMIN todas.
+- Un USER solo puede asignar a sus tests preguntas propias. Si pudiera asignar una ajena, vería su solución.
+- `GET /api/tests/{id}/questions/exam` sigue abierto a cualquier usuario autenticado y no incluye las soluciones.

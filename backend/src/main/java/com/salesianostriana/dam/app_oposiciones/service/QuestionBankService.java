@@ -1,5 +1,6 @@
 package com.salesianostriana.dam.app_oposiciones.service;
 
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -34,12 +35,16 @@ public class QuestionBankService {
         this.maxSize = maxSize;
     }
 
+    /** ADMIN consulta todo el banco; un USER, solo las preguntas que puede gestionar (las suyas). */
     @Transactional(readOnly = true)
-    public Page<QuestionAdminDto> bank(String text, EtiquetaPregunta etiqueta, boolean sinAsignar, Pageable requested) {
+    public Page<QuestionAdminDto> bank(String text, EtiquetaPregunta etiqueta, boolean sinAsignar, Pageable requested,
+            Actor actor) {
+        String propietario = actor.admin() ? "" : actor.email().toLowerCase(Locale.ROOT);
         int size = requested.isPaged() ? Math.min(requested.getPageSize(), maxSize) : defaultSize;
         Pageable page = PageRequest.of(requested.isPaged() ? requested.getPageNumber() : 0,
                 size, Sort.by(Sort.Direction.DESC, "id"));
-        Page<Long> ids = questions.findBankIds(etiqueta, text == null ? "" : text.trim(), sinAsignar, page);
+        Page<Long> ids = questions.findBankIds(etiqueta, text == null ? "" : text.trim(), sinAsignar,
+                propietario, page);
         if (ids.isEmpty()) return new PageImpl<>(List.of(), page, ids.getTotalElements());
 
         Map<Long, Pregunta> entries = questions.findBankEntries(ids.getContent()).stream()
